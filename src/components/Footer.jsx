@@ -1,4 +1,7 @@
 import { ArrowUp, Code2, BriefcaseBusiness, Mail } from 'lucide-react';
+import { motion } from 'framer-motion';
+
+const footerEase = [0.28, 0.11, 0.32, 1];
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -16,7 +19,13 @@ export default function Footer() {
   return (
     <footer className="footer-apple">
       <div className="section-container">
-        <div className="footer-cta">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.65, ease: footerEase }}
+          className="footer-cta"
+        >
           <p className="footer-cta-eyebrow">Disponible dès le 30 décembre 2026</p>
           <h2 className="footer-cta-title">Ouvert aux opportunités de stage.</h2>
           <p className="footer-cta-text">
@@ -25,9 +34,15 @@ export default function Footer() {
           <a href="#contact" onClick={(e) => handleNavClick(e, '#contact')} className="btn-apple-primary interactive">
             Démarrer un échange
           </a>
-        </div>
+        </motion.div>
 
-        <div className="footer-grid">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{ duration: 0.6, delay: 0.08, ease: footerEase }}
+          className="footer-grid"
+        >
           <div className="footer-brand">
             <p className="footer-name">Fanamby Manjaka</p>
             <p className="footer-role">Étudiant en Génie Logiciel · Fullstack & Data Engineering</p>
@@ -60,7 +75,7 @@ export default function Footer() {
               </a>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         <div className="footer-bottom">
           <p>© {year} Fanamby Manjaka. Tous droits réservés.</p>

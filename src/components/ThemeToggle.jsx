@@ -11,7 +11,8 @@ export default function ThemeToggle() {
       whileTap={{ scale: 0.9 }}
       onClick={toggleTheme}
       className="theme-toggle interactive"
-      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label={isDark ? 'Passer en mode clair' : 'Passer en mode sombre'}
+      title={isDark ? 'Passer en mode clair' : 'Passer en mode sombre'}
     >
       <motion.div
         initial={false}

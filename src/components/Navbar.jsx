@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
+import ThemeToggle from './ThemeToggle';
 
 const navItems = [
   { label: 'Profil', href: '#about' },
@@ -99,6 +100,7 @@ export default function Navbar() {
         </nav>
 
         <div className="navbar-cta-group">
+          <ThemeToggle />
           <a
             href="#contact"
             onClick={(e) => handleNavClick(e, '#contact')}

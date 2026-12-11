@@ -1,6 +1,9 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { TrendingUp, Award, BookOpen, CheckCircle, Calendar, GraduationCap, ChevronRight, BarChart3, Users } from 'lucide-react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { useGLTF } from '@react-three/drei';
+import { motion, AnimatePresence, useInView, useReducedMotion } from 'framer-motion';
+import * as THREE from 'three';
+import targetUrl from '../assets/cible.glb';
 
 const academicStages = [
   {
@@ -69,198 +72,196 @@ const academicStages = [
   }
 ];
 
+function AcademicTarget({ reduceMotion }) {
+  const group = useRef(null);
+  const { scene } = useGLTF(targetUrl);
+  const model = useMemo(() => {
+    const clone = scene.clone(true);
+    const bounds = new THREE.Box3().setFromObject(clone);
+    const size = bounds.getSize(new THREE.Vector3());
+    const center = bounds.getCenter(new THREE.Vector3());
+    const fit = 2.1 / Math.max(size.x, size.y, size.z, 0.001);
+    clone.position.sub(center.multiplyScalar(fit));
+    clone.scale.setScalar(fit);
+    return clone;
+  }, [scene]);
+
+  useFrame(({ clock }) => {
+    if (!group.current || reduceMotion) return;
+    const time = clock.getElapsedTime();
+    group.current.position.y = Math.sin(time * 1.05) * 0.07;
+    group.current.scale.setScalar(1 + Math.sin(time * 1.05) * 0.012);
+  });
+
+  return <group ref={group}><primitive object={model} /></group>;
+}
+
+function TargetVisual({ reduceMotion }) {
+  const host = useRef(null);
+  const isVisible = useInView(host, { margin: '100px' });
+
+  return (
+    <div ref={host} className="academic-target" aria-hidden="true">
+      <Canvas frameloop={!reduceMotion && isVisible ? 'always' : 'demand'} camera={{ position: [0, 0, 4.2], fov: 34 }} dpr={[1, 1.4]} gl={{ alpha: true, antialias: true }}>
+        <ambientLight intensity={1.8} />
+        <directionalLight position={[3, 4, 5]} intensity={2.5} color="#dff1fa" />
+        <pointLight position={[-2, 1, 2]} intensity={7} color="#c64391" />
+        <Suspense fallback={null}><AcademicTarget reduceMotion={reduceMotion} /></Suspense>
+      </Canvas>
+    </div>
+  );
+}
+
 export default function AcademicProgression() {
-  const [selectedStage, setSelectedStage] = useState(3); // Default to S4
+  const [selectedStage, setSelectedStage] = useState(3);
+  const reduceMotion = useReducedMotion();
+  const timelineRef = useRef(null);
+  const selectedStageRef = useRef(3);
+  const activeStage = academicStages[selectedStage];
+
+  useEffect(() => {
+    const timeline = timelineRef.current;
+    if (!timeline) return undefined;
+
+    let frame = 0;
+    const updateActiveStage = () => {
+      frame = 0;
+      const viewportHeight = window.innerHeight;
+      const focusLine = viewportHeight * 0.46;
+      const stages = [...timeline.querySelectorAll('[data-stage-index]')]
+        .map((element) => {
+          const rect = element.getBoundingClientRect();
+          return {
+            index: Number(element.dataset.stageIndex),
+            center: rect.top + rect.height / 2,
+            visible: rect.bottom > 0 && rect.top < viewportHeight,
+          };
+        })
+        .filter((stage) => stage.visible);
+
+      if (!stages.length) return;
+
+      const closest = stages.reduce((best, stage) =>
+        Math.abs(stage.center - focusLine) < Math.abs(best.center - focusLine) ? stage : best,
+      );
+      if (closest.index === selectedStageRef.current) return;
+
+      const current = stages.find((stage) => stage.index === selectedStageRef.current);
+      const currentDistance = current ? Math.abs(current.center - focusLine) : Infinity;
+      const nextDistance = Math.abs(closest.center - focusLine);
+      if (current && nextDistance + 18 >= currentDistance) return;
+
+      selectedStageRef.current = closest.index;
+      setSelectedStage(closest.index);
+    };
+
+    const scheduleUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateActiveStage);
+    };
+
+    scheduleUpdate();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+    };
+  }, []);
 
   return (
     <section id="academic" className="academic-section">
-      <div className="section-container">
-
-        {/* Section Header */}
-        <div className="section-head-editorial">
-          <div className="section-kicker">
-            <span className="kicker-num">02</span>
-            <span className="kicker-title">Parcours académique</span>
-          </div>
-          <h2 className="section-main-title">
-            Une progression constante, semestre après semestre : classé 1er au S4.
-          </h2>
-          <p className="section-lead-desc">
-            Licence Génie Logiciel – SIO (Services Informatiques aux Organisations), ESMIA Innovation (Antanimena), depuis 2024. Une trajectoire qui monte régulièrement : 12.45, 14.15, 15.30, 15.49.
-          </p>
+      <div className="section-container academic-container">
+        <div className="academic-intro-layout">
+          <header className="section-head-editorial academic-heading">
+            <div className="section-kicker"><span className="kicker-title">Parcours académique</span></div>
+            <h2 className="section-main-title">Une progression constante, semestre après semestre.</h2>
+            <p className="section-lead-desc">
+              Licence Génie Logiciel à l’ESMIA Innovation depuis 2024. Des fondations en systèmes à une spécialisation fullstack et data.
+            </p>
+          </header>
+          <TargetVisual reduceMotion={reduceMotion} />
         </div>
 
-        {/* Highlight KPI Cards */}
-        <div className="academic-kpi-grid">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.5, delay: 0, ease: [0.22, 1, 0.36, 1] }}
-            className="kpi-card glass-panel interactive highlight-border"
-          >
-            <div className="kpi-top">
-              <span className="kpi-label">MOYENNE (SEMESTRE 4)</span>
-              <Award className="kpi-icon text-cyan" size={18} />
-            </div>
-            <div className="kpi-value">15.49 <span className="kpi-denom">/ 20</span></div>
-            <div className="kpi-footer">
-              <span className="kpi-badge-cyan">Semestre 4</span>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.5, delay: 0.07, ease: [0.22, 1, 0.36, 1] }}
-            className="kpi-card glass-panel interactive highlight-border"
-          >
-            <div className="kpi-top">
-              <span className="kpi-label">CLASSEMENT PROMOTION</span>
-              <GraduationCap className="kpi-icon text-cyan" size={18} />
-            </div>
-            <div className="kpi-value">N° 1 <span className="kpi-denom">/ S4</span></div>
-            <div className="kpi-footer">
-              <span className="kpi-badge-gold">Étudiant le mieux classé</span>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.5, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-            className="kpi-card glass-panel interactive"
-          >
-            <div className="kpi-top">
-              <span className="kpi-label">GAIN DE PROGRESSION</span>
-              <TrendingUp className="kpi-icon text-cyan" size={18} />
-            </div>
-            <div className="kpi-value">+3.04 <span className="kpi-denom">pts</span></div>
-            <div className="kpi-footer">
-              <span className="kpi-subtext">De 12.45 (S1) à 15.49 (S4)</span>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.5, delay: 0.21, ease: [0.22, 1, 0.36, 1] }}
-            className="kpi-card glass-panel interactive"
-          >
-            <div className="kpi-top">
-              <span className="kpi-label">ENGAGEMENT TECHNIQUE</span>
-              <Users className="kpi-icon text-cyan" size={18} />
-            </div>
-            <div className="kpi-value">+7 <span className="kpi-denom">ateliers</span></div>
-            <div className="kpi-footer">
-              <span className="kpi-subtext">Ateliers techniques suivis depuis 2024</span>
-            </div>
-          </motion.div>
+        <div className="academic-summary" aria-label="Repères académiques">
+          <div className="academic-summary-item"><strong>15.49</strong><span>Moyenne au S4 / 20</span></div>
+          <div className="academic-summary-item"><strong>1er</strong><span>Classement au S4</span></div>
+          <div className="academic-summary-item"><strong>+3.04</strong><span>Points depuis le S1</span></div>
+          <div className="academic-summary-item"><strong>7</strong><span>Ateliers techniques</span></div>
         </div>
 
-        {/* Milestone Progression Explorer */}
-        <div className="academic-trajectory-block glass-panel">
-          <div className="chart-header">
-            <div>
-              <span className="chart-kicker">ÉVOLUTION PAR SEMESTRE</span>
-              <h3 className="chart-title">Moyenne et classement, de S1 à S4</h3>
-            </div>
-            <div className="chart-legend">
-              <BarChart3 size={15} className="text-cyan" />
-              <span className="legend-text">Progression continue sur 4 semestres</span>
-            </div>
+        <div className="academic-journey">
+          <div className="academic-journey-heading">
+            <p>De 2024 à 2026</p>
+            <h3>Étapes clés</h3>
           </div>
 
-          {/* Progression Stepper Bars */}
-          <div className="progression-stepper-visual">
-            {academicStages.map((stage, idx) => {
-              const isSelected = selectedStage === idx;
-              const widthPct = (stage.numAverage / 20) * 100;
-              return (
+          <div className="academic-journey-layout">
+            <div ref={timelineRef} className="academic-timeline" aria-label="Étapes du parcours académique">
+              <motion.span
+                className="academic-timeline-rail"
+                aria-hidden="true"
+                initial={{ scaleY: reduceMotion ? 1 : 0 }}
+                whileInView={{ scaleY: 1 }}
+                viewport={{ margin: '-80px' }}
+                transition={{ duration: reduceMotion ? 0.01 : 0.9, ease: [0.28, 0.11, 0.32, 1] }}
+              />
+              {academicStages.map((stage, index) => (
                 <div
                   key={stage.year}
-                  onClick={() => setSelectedStage(idx)}
-                  className={`progression-step-bar interactive ${isSelected ? 'active' : ''}`}
+                  className={`academic-stage-tab${selectedStage === index ? ' is-active' : ''}`}
+                  data-stage-index={index}
+                  aria-current={selectedStage === index ? 'step' : undefined}
                 >
-                  <div className="bar-header-line">
-                    <span className="bar-year">{stage.year}</span>
-                    <span className="bar-rank-badge">{stage.rank}</span>
-                    <span className="bar-grade-val">{stage.average} / 20</span>
-                  </div>
+                  <span className="academic-stage-index">0{index + 1}</span>
+                  <span className="academic-stage-copy">
+                    <span className="academic-stage-title">{stage.year}</span>
+                    <span className="academic-stage-focus">{stage.stage}</span>
+                  </span>
+                  <span className="academic-stage-result">
+                    <strong>{stage.average}</strong>
+                    <span>{stage.rank}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
 
-                  <div className="bar-track">
-                    <motion.div
-                      className="bar-fill"
-                      initial={{ width: 0 }}
-                      whileInView={{ width: `${widthPct}%` }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.8, delay: idx * 0.12, ease: [0.22, 1, 0.36, 1] }}
-                    />
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.article
+                key={selectedStage}
+                className="academic-stage-detail"
+                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={{ duration: reduceMotion ? 0.15 : 0.26, ease: [0.28, 0.11, 0.32, 1] }}
+              >
+                <div className="academic-detail-header">
+                  <div>
+                    <p className="academic-detail-period">{activeStage.period} <span>·</span> {activeStage.rank}</p>
+                    <h4>{activeStage.stage}</h4>
+                    <p className="academic-detail-summary">{activeStage.summary}</p>
                   </div>
-
-                  <div className="bar-sub-caption">
-                    <span>{stage.period}</span>
-                    <span>{stage.stage}</span>
+                  <div className="academic-detail-average"><strong>{activeStage.average}</strong><span>/20</span></div>
+                </div>
+                <div className="academic-detail-columns">
+                  <div>
+                    <h5>Notions abordées</h5>
+                    <ul className="academic-concepts">
+                      {activeStage.keyPoints.map((point) => <li key={point}>{point}</li>)}
+                    </ul>
+                  </div>
+                  <div className="academic-reflection">
+                    <h5>Bilan</h5>
+                    <p>{activeStage.reflection}</p>
                   </div>
                 </div>
-              );
-            })}
+              </motion.article>
+            </AnimatePresence>
           </div>
-
-          {/* Drill-down Details */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={selectedStage}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="stage-detail-panel"
-            >
-              <div className="detail-panel-header">
-                <div>
-                  <div className="detail-meta-line">
-                    <span className="detail-period"><Calendar size={13} /> {academicStages[selectedStage].period}</span>
-                    <span className="detail-badge">{academicStages[selectedStage].stage}</span>
-                    <span className="detail-mention">{academicStages[selectedStage].rank}</span>
-                  </div>
-                  <h4 className="detail-title">{academicStages[selectedStage].year} — {academicStages[selectedStage].summary}</h4>
-                </div>
-                <div className="detail-grade-box">
-                  <span className="d-grade">{academicStages[selectedStage].average}</span>
-                  <span className="d-label">{academicStages[selectedStage].rank}</span>
-                </div>
-              </div>
-
-              <div className="detail-body-grid">
-                <div className="detail-skills-col">
-                  <h5 className="sub-title"><BookOpen size={14} /> Matières Clés & Concepts Approfondis</h5>
-                  <ul className="competency-list">
-                    {academicStages[selectedStage].keyPoints.map((pt, i) => (
-                      <li key={i}>
-                        <ChevronRight size={14} className="list-arrow text-cyan" />
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="detail-reflection-col">
-                  <h5 className="sub-title"><CheckCircle size={14} /> Bilan & Enseignements</h5>
-                  <p className="reflection-text">
-                    {academicStages[selectedStage].reflection}
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-
         </div>
-
       </div>
     </section>
   );
 }
+
+useGLTF.preload(targetUrl);

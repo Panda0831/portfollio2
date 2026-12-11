@@ -1,14 +1,4 @@
 import { motion } from "framer-motion";
-import {
-  Zap,
-  Server,
-  FileCheck,
-  Terminal,
-  Cpu,
-  Users,
-  GraduationCap,
-  Trophy,
-} from "lucide-react";
 
 const achievementsList = [
   {
@@ -17,8 +7,6 @@ const achievementsList = [
     organization: "ESMIA Innovation",
     year: "Hackathon",
     grade: "Application de suivi de grossesse",
-    icon: <Zap size={22} className="text-cyan" />,
-    badge: "Fullstack",
     description:
       "Conception et développement d’une application de suivi de grossesse en équipe, du modèle de données aux écrans, dans un format sprint avec livrable fonctionnel à la fin de l’événement.",
     metrics: [
@@ -33,8 +21,6 @@ const achievementsList = [
     organization: "INDABAX MADAGASCAR X FCOI",
     year: "Hackathon",
     grade: "HAZO LOVA IA",
-    icon: <Zap size={22} className="text-cyan" />,
-    badge: "Fullstack",
     description:
       "Conception et développement d’une application de suivi des vanilles a madagascar  suivi par une IA de reconnaissances par photo des qualite des vanilles a madagascar",
     metrics: [
@@ -50,8 +36,6 @@ const achievementsList = [
     organization: "Orange",
     year: "Hackathon",
     grade: "Développement côté serveur",
-    icon: <Server size={22} className="text-cyan" />,
-    badge: "Backend",
     description:
       "Participation à un hackathon organisé par Orange avec un rôle centré sur le serveur : construction des services et endpoints nécessaires à l’application proposée.",
     metrics: [
@@ -66,8 +50,6 @@ const achievementsList = [
     organization: "Ministère français de l’Éducation Nationale",
     year: "Obtenu · octobre 2026",
     grade: "Niveau B2",
-    icon: <FileCheck size={22} className="text-cyan" />,
-    badge: "Obtenu",
     description:
       "Validation officielle du niveau B2 en français : rédaction et présentation d’un contenu structuré, utile à la documentation technique et aux échanges en équipe.",
     metrics: [
@@ -81,8 +63,6 @@ const achievementsList = [
     organization: "Cisco & OpenEDG Python Institute",
     year: "En cours",
     grade: "Programmation Python",
-    icon: <Terminal size={22} className="text-cyan" />,
-    badge: "En cours",
     description:
       "Préparation aux certifications Python Essentials 1 & 2 du Python Institute : syntaxe, structures, programmation orientée objet, modules et fichiers.",
     metrics: [
@@ -96,8 +76,6 @@ const achievementsList = [
     organization: "IBM",
     year: "En cours",
     grade: "Systèmes Entreprise",
-    icon: <Cpu size={22} className="text-cyan" />,
-    badge: "En cours",
     description:
       "Parcours d’initiation IBM aux exigences des systèmes d’entreprise : disponibilité, intégrité transactionnelle et sécurité des infrastructures critiques.",
     metrics: [
@@ -114,9 +92,8 @@ export default function Achievements() {
         {/* Section Header */}
         <div className="section-head-editorial">
           <div className="section-kicker">
-            <span className="kicker-num">05</span>
             <span className="kicker-title">
-              Distinctions, Hackathons & Certifications
+              Parcours complémentaire
             </span>
           </div>
           <h2 className="section-main-title">
@@ -138,10 +115,7 @@ export default function Achievements() {
           className="honor-spotlight-card glass-panel interactive"
         >
           <div className="spotlight-left">
-            <div className="spotlight-badge-row">
-              <span className="spotlight-badge">SEMESTRE 4 · CLASSÉ 1ER</span>
-              <span className="spotlight-rank">15.49 / 20</span>
-            </div>
+            <p className="spotlight-rank">ESMIA Innovation · Licence Génie Logiciel</p>
             <h3 className="spotlight-title">
               1er au semestre 4 — Licence Génie Logiciel
             </h3>
@@ -152,41 +126,10 @@ export default function Achievements() {
               (S4). Un travail constant sur les fondamentaux, les projets
               appliqués et la rigueur de conception.
             </p>
-            <div className="spotlight-stats-row">
-              <div className="stat-pill">
-                <span className="sp-val">15.49</span>
-                <span className="sp-lbl">Moyenne du S4</span>
-              </div>
-              <div className="stat-pill">
-                <span className="sp-val">+3.04</span>
-                <span className="sp-lbl">Points depuis le S1</span>
-              </div>
-              <div className="stat-pill">
-                <span className="sp-val">+7</span>
-                <span className="sp-lbl">Ateliers techniques depuis 2024</span>
-              </div>
-            </div>
-          </div>
-          <div className="spotlight-right">
-            <div className="academic-seal-card">
-              <div className="seal-badge-icon">
-                <GraduationCap size={32} className="text-cyan" />
-              </div>
-              <div className="seal-meta">
-                <span className="seal-org">ESMIA INNOVATION · ANTANIMENA</span>
-                <span className="seal-award">1ER / SEMESTRE 4</span>
-                <span className="seal-mention">
-                  15.49 / 20 · Licence Génie Logiciel
-                </span>
-                <span className="seal-cohort">
-                  Progression : S1 → S4 · 2024 – 2026
-                </span>
-              </div>
-              <div className="seal-id-tag">
-                <span>
-                  <Trophy size={12} /> CLASSÉ 1ER AU SEMESTRE 4
-                </span>
-              </div>
+            <div className="spotlight-facts">
+              <span><strong>15,49 / 20</strong> moyenne au S4</span>
+              <span><strong>+3,04 points</strong> depuis le S1</span>
+              <span><strong>7 ateliers</strong> suivis depuis 2024</span>
             </div>
           </div>
         </motion.div>
@@ -206,13 +149,6 @@ export default function Achievements() {
               }}
               className="achievement-card glass-panel interactive"
             >
-              <div className="ach-top">
-                <div className="ach-icon-box">{item.icon}</div>
-                <div className="ach-badge-wrap">
-                  <span className="ach-badge">{item.badge}</span>
-                </div>
-              </div>
-
               <h4 className="ach-title">{item.title}</h4>
               <div className="ach-meta">
                 <span className="ach-org">{item.organization}</span>
@@ -236,9 +172,6 @@ export default function Achievements() {
 
         {/* Hackathon Mindset Note */}
         <div className="hackathon-mindset-banner glass-panel">
-          <div className="mindset-icon-box">
-            <Users size={24} className="text-cyan" />
-          </div>
           <div className="mindset-content">
             <h4 className="mindset-title">
               L’Esprit d’Équipe & La Pression des Hackathons

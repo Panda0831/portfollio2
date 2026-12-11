@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Blocks, Database, Server, Check, ArrowRight, ShieldCheck, RefreshCw, Cpu, HardDrive } from 'lucide-react';
+import { Check, ArrowRight, RefreshCw } from 'lucide-react';
 
 // Lightweight fast SHA-256 implementation using native Web Crypto API
 async function sha256(message) {
@@ -35,8 +35,7 @@ export function BlockchainPreview() {
   return (
     <div className="preview-widget blockchain-widget">
       <div className="widget-header">
-        <div className="widget-badge">
-          <Blocks size={13} className="text-cyan" />
+        <div className="widget-title">
           <span>Blockchain Node · Preuve de Travail</span>
         </div>
         <div className="widget-status">
@@ -110,12 +109,10 @@ export function SchoolManagementPreview() {
   return (
     <div className="preview-widget school-widget">
       <div className="widget-header">
-        <div className="widget-badge">
-          <Database size={13} className="text-cyan" />
+        <div className="widget-title">
           <span>Système Académique · Délibération S5</span>
         </div>
         <div className="widget-status">
-          <ShieldCheck size={13} className="text-cyan" />
           <span>Transactions ACID</span>
         </div>
       </div>
@@ -136,19 +133,19 @@ export function SchoolManagementPreview() {
               <td className="module-name">Algorithmique & Données</td>
               <td>4.0</td>
               <td className="grade-val">17.25 / 20</td>
-              <td><span className="pill-status success">Validé</span></td>
+              <td><span className="status-text">Validé</span></td>
             </tr>
             <tr>
               <td className="module-name">Modélisation BDD & Merise</td>
               <td>3.0</td>
               <td className="grade-val">16.50 / 20</td>
-              <td><span className="pill-status success">Validé</span></td>
+              <td><span className="status-text">Validé</span></td>
             </tr>
             <tr>
               <td className="module-name">Génie Logiciel & Architecture</td>
               <td>3.0</td>
               <td className="grade-val">16.00 / 20</td>
-              <td><span className="pill-status success">Validé</span></td>
+              <td><span className="status-text">Validé</span></td>
             </tr>
           </tbody>
         </table>
@@ -176,12 +173,10 @@ export function ITAssetPreview() {
   return (
     <div className="preview-widget it-asset-widget">
       <div className="widget-header">
-        <div className="widget-badge">
-          <Server size={13} className="text-cyan" />
+        <div className="widget-title">
           <span>Gestion de Parc IT · 128 Machines</span>
         </div>
         <div className="widget-status">
-          <Cpu size={13} className="text-cyan" />
           <span>Monitoring Actif</span>
         </div>
       </div>
@@ -189,40 +184,34 @@ export function ITAssetPreview() {
       {/* Asset Items List */}
       <div className="asset-items-list">
         <div className="asset-item-row">
-          <div className="asset-type-icon">
-            <Server size={14} />
-          </div>
           <div className="asset-info">
             <span className="asset-tag">SRV-PROD-01</span>
             <span className="asset-name">Dell PowerEdge R750 · Datacenter</span>
           </div>
           <div className="asset-metrics">
-            <span className="pill-status success">Opérationnel</span>
+            <span className="status-text">Opérationnel</span>
             <span className="asset-depreciation">Amorti 40%</span>
           </div>
         </div>
 
         <div className="asset-item-row">
-          <div className="asset-type-icon">
-            <HardDrive size={14} />
-          </div>
           <div className="asset-info">
             <span className="asset-tag">DEV-STATION-08</span>
             <span className="asset-name">MacBook Pro M2 Max · Pôle Dev</span>
           </div>
           <div className="asset-metrics">
-            <span className="pill-status info">Assigné</span>
+            <span className="status-text">Assigné</span>
             <span className="asset-depreciation">Amorti 18%</span>
           </div>
         </div>
       </div>
 
       <div className="asset-footer-metrics">
-        <div className="asset-metric-pill">
+        <div className="asset-metric">
           <Check size={12} className="text-cyan" />
           <span>Audit Licences 100% à jour</span>
         </div>
-        <div className="asset-metric-pill">
+        <div className="asset-metric">
           <span>Tickets ouverts : 0</span>
         </div>
       </div>

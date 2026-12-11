@@ -1,13 +1,8 @@
 import { useState } from 'react';
-import { Mail, Phone, MapPin, Send, Copy, Check, GitBranch, Calendar, ArrowUpRight } from 'lucide-react';
+import { Send, Copy, Check } from 'lucide-react';
+import { motion } from 'framer-motion';
 
-const LinkedinIcon = ({ size = 16, className = "" }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-    <rect width="4" height="12" x="2" y="9" />
-    <circle cx="4" cy="4" r="2" />
-  </svg>
-);
+const contactEase = [0.28, 0.11, 0.32, 1];
 
 export default function Contact() {
   const [formData, setFormData] = useState({ name: '', email: '', subject: 'Proposition de Stage', message: '' });
@@ -57,8 +52,7 @@ export default function Contact() {
         {/* Section Header */}
         <div className="section-head-editorial">
           <div className="section-kicker">
-            <span className="kicker-num">06</span>
-            <span className="kicker-title">Échange & Collaboration</span>
+            <span className="kicker-title">Contact</span>
           </div>
           <h2 className="section-main-title">
             Prenons contact pour concrétiser vos projets d'ingénierie.
@@ -69,35 +63,25 @@ export default function Contact() {
           </p>
         </div>
 
-        {/* High-Impact Availability Banner */}
-        <div className="contact-internship-banner glass-panel">
-          <div className="banner-kicker-row">
-            <span className="pulse-text">STAGE DE FIN D'ÉTUDES · 6 MOIS</span>
-          </div>
-          <h3 className="banner-title">
-            Disponible pour un stage de fin d'études de 6 mois à partir du 30 décembre 2026
-          </h3>
-          <p className="banner-desc">
-            Spécialisation : <strong>Fullstack & Data Engineering</strong> · 
-            Modalités : Présentiel, Hybride ou Télétravail complet (Madagascar ou International).
-          </p>
-        </div>
-
         {/* Contact Grid: Info + Form */}
         <div className="contact-content-grid">
           
           {/* Left Column: Direct Coordinates */}
-          <div className="contact-direct-info">
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.68, ease: contactEase }}
+            className="contact-direct-info"
+          >
             <div className="contact-card-editorial glass-panel">
-              <span className="card-kicker">Coordonnées directes</span>
-              <h4 className="card-title">Canaux de communication</h4>
+              <h4 className="card-title">Me joindre</h4>
               
               <div className="contact-links-list">
                 {/* Email Item */}
                 <div className="contact-item-row interactive">
-                  <div className="item-icon-box"><Mail size={18} className="text-cyan" /></div>
                   <div className="item-text-box">
-                    <span className="item-label">ADRESSE COURRIEL</span>
+                    <span className="item-label">E-mail</span>
                     <a href={`mailto:${emailAddress}`} className="item-value">{emailAddress}</a>
                   </div>
                   <button type="button" onClick={handleCopyEmail} className="copy-action-btn interactive" title="Copier l'e-mail" aria-label={copiedEmail ? 'E-mail copié' : "Copier l'adresse e-mail"}>
@@ -107,9 +91,8 @@ export default function Contact() {
 
                 {/* Phone Item */}
                 <div className="contact-item-row interactive">
-                  <div className="item-icon-box"><Phone size={18} className="text-cyan" /></div>
                   <div className="item-text-box">
-                    <span className="item-label">TÉLÉPHONE</span>
+                    <span className="item-label">Téléphone</span>
                     <a href={`tel:${phoneNumber.replace(/\s+/g, '')}`} className="item-value">{phoneNumber}</a>
                   </div>
                   <button type="button" onClick={handleCopyPhone} className="copy-action-btn interactive" title="Copier le numéro" aria-label={copiedPhone ? 'Numéro copié' : 'Copier le numéro de téléphone'}>
@@ -119,9 +102,8 @@ export default function Contact() {
 
                 {/* Location Item */}
                 <div className="contact-item-row">
-                  <div className="item-icon-box"><MapPin size={18} className="text-cyan" /></div>
                   <div className="item-text-box">
-                    <span className="item-label">LOCALISATION GÉOGRAPHIQUE</span>
+                    <span className="item-label">Adresse</span>
                     <span className="item-value static">IAV 214 H, Iavoloha — Antananarivo, Madagascar</span>
                     <span className="item-sub">Fuseau horaire UTC+3 (EAT) · Mobilité internationale étudiée</span>
                   </div>
@@ -129,9 +111,8 @@ export default function Contact() {
 
                 {/* Calendar availability item */}
                 <div className="contact-item-row">
-                  <div className="item-icon-box"><Calendar size={18} className="text-cyan" /></div>
                   <div className="item-text-box">
-                    <span className="item-label">DATE DE DÉPART EN ENTREPRISE</span>
+                    <span className="item-label">Disponibilité</span>
                     <span className="item-value static highlight-cyan">30 décembre 2026 (Durée : 6 mois)</span>
                   </div>
                 </div>
@@ -139,39 +120,39 @@ export default function Contact() {
 
               {/* Social Profiles Strip */}
               <div className="contact-socials-block">
-                <span className="socials-kicker">PROFILS EN LIGNE //</span>
                 <div className="socials-buttons-row">
                   <a
                     href="https://github.com/Panda0831"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="social-pill-btn interactive"
+                    className="social-link interactive"
                   >
-                    <GitBranch size={16} />
                     <span>GitHub</span>
-                    <ArrowUpRight size={13} />
                   </a>
 
                   <a
                     href="https://www.linkedin.com/in/manjaka-fanamby-0365b52ab/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="social-pill-btn interactive"
+                    className="social-link interactive"
                   >
-                    <LinkedinIcon size={16} />
                     <span>LinkedIn</span>
-                    <ArrowUpRight size={13} />
                   </a>
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Right Column: Interactive Message Form */}
-          <div className="contact-form-column">
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.68, delay: 0.08, ease: contactEase }}
+            className="contact-form-column"
+          >
             <div className="contact-form-card glass-panel">
-              <span className="card-kicker">Message direct</span>
-              <h4 className="card-title">Formulaire de contact direct</h4>
+              <h4 className="card-title">Écrire un message</h4>
               
               <form onSubmit={handleSubmit} className="swiss-contact-form">
                     <div className="form-row">
@@ -254,7 +235,7 @@ export default function Contact() {
         {draftNotice && <p className="form-privacy-note" role="status" aria-live="polite">{draftNotice}</p>}
               </form>
             </div>
-          </div>
+          </motion.div>
 
         </div>
 

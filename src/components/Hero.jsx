@@ -1,90 +1,86 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowUpRight, Check, Copy } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowDown, ArrowUpRight, Check, Copy } from 'lucide-react';
+import HeroScene from './HeroScene';
 
 const ease = [0.28, 0.11, 0.32, 1];
 
+const copySequence = {
+  hidden: {},
+  visible: {
+    transition: {
+      delayChildren: 0.08,
+      staggerChildren: 0.075,
+    },
+  },
+};
+
+const copyBeat = {
+  hidden: { opacity: 0, y: 14 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.52, ease },
+  },
+};
+
+const quietBeat = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.45, ease } },
+};
+
 export default function Hero() {
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText('fanambymanjaka9@gmail.com');
       setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2200);
+      window.setTimeout(() => setCopiedEmail(false), 2200);
     } catch {
-      /* clipboard may be unavailable */
+      // Clipboard access can be unavailable in insecure contexts.
     }
   };
 
-  const handleScroll = (id) => {
-    const el = document.getElementById(id);
-    if (el) window.scrollTo({ top: el.offsetTop - 72, behavior: 'smooth' });
-  };
+  const handleScroll = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
   return (
     <section id="home" className="hero-section apple-hero">
-      <div className="section-container">
-        <div className="hero-availability">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.05, ease }}
-            className="availability-pill"
-          >
-            <span>Disponible pour un stage de fin d’études de 6 mois · dès le 30 décembre 2026</span>
-          </motion.div>
-        </div>
-
-        <div className="hero-intro">
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1, ease }}
-            className="hero-eyebrow"
-          >
-            Fullstack & Data Engineering
+      <div className="hero-shell section-container">
+        <motion.div
+          className="hero-copy"
+          variants={copySequence}
+          initial={reduceMotion ? false : 'hidden'}
+          animate="visible"
+        >
+          <motion.p variants={quietBeat} className="hero-availability-copy">
+            Disponible pour un stage de fin d’études dès décembre 2026
           </motion.p>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.16, ease }}
-            className="hero-headline"
-          >
-            Fanamby
-            <br />
-            Manjaka.
+          <motion.p variants={copyBeat} className="hero-eyebrow">
+            Étudiant en génie logiciel · Fullstack & Data
+          </motion.p>
+
+          <motion.h1 variants={copyBeat} className="hero-headline">
+            Fanamby<br />
+            <span>Manjaka.</span>
           </motion.h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.24, ease }}
-            className="hero-subheadline"
-          >
-            Des logiciels solides. Des expériences utiles.
+          <motion.p variants={copyBeat} className="hero-subheadline">
+            Du modèle de données<br />
+            à l’interface.
           </motion.p>
 
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.32, ease }}
-            className="hero-description"
-          >
-            Étudiant en 3e année de Licence Génie Logiciel à l’<strong>ESMIA Innovation</strong>, classé{' '}
-            <strong>1er au semestre 4</strong> (15.49/20). Je conçois des backends fiables, des interfaces soignées
-            et des pipelines de données — du schéma relationnel jusqu’à l’expérience utilisateur.
+          <motion.p variants={copyBeat} className="hero-description">
+            Étudiant en Génie Logiciel à l’<strong>ESMIA Innovation</strong>, classé{' '}
+            <strong>1er au semestre 4</strong>. Je conçois des backends fiables, des interfaces soignées et des
+            pipelines de données.
           </motion.p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.4, ease }}
-            className="hero-actions"
-          >
+          <motion.div variants={copyBeat} className="hero-actions">
             <button type="button" onClick={() => handleScroll('projects')} className="btn-apple-primary interactive">
-              Découvrir les projets
+              Explorer mes projets <ArrowDown size={16} aria-hidden="true" />
             </button>
             <button type="button" onClick={() => handleScroll('contact')} className="btn-apple-secondary interactive">
               Me contacter <ArrowUpRight size={16} aria-hidden="true" />
@@ -100,20 +96,16 @@ export default function Hero() {
             </button>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.55, ease }}
-            className="hero-meta-row"
-          >
-            <span>ESMIA Innovation · Antananarivo</span>
-            <span className="hero-meta-sep" aria-hidden="true">·</span>
-            <span>1er au S4 — 15.49/20</span>
-            <span className="hero-meta-sep" aria-hidden="true">·</span>
-            <span>DELF B2 · Python Essentials (en cours) · IBM Z Explorer (en cours)</span>
+          <motion.div variants={quietBeat} className="hero-meta-row">
+            Antananarivo, Madagascar <span aria-hidden="true">·</span> 15,49/20 au semestre 4
           </motion.div>
-        </div>
+        </motion.div>
 
+        <HeroScene />
+
+        <button type="button" onClick={() => handleScroll('about')} className="hero-scroll-link">
+          Explorer le portfolio <ArrowDown size={14} aria-hidden="true" />
+        </button>
       </div>
     </section>
   );

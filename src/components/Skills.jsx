@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 const ease = [0.28, 0.11, 0.32, 1];
 
@@ -40,8 +40,11 @@ const categories = [
     items: ['Programmation orientée objet', 'Clean Architecture', 'Principes SOLID', 'Modélisation Merise / UML', 'Tests unitaires', 'PySide6'],
   },
 ];
+const maxCategoryItems = Math.max(...categories.map((category) => category.items.length));
 
 export default function Skills() {
+  const reduceMotion = useReducedMotion();
+
   return (
     <section id="skills" className="skills-section apple-section">
       <div className="section-container">
@@ -79,18 +82,31 @@ export default function Skills() {
         </div>
 
         <div className="skills-apple-grid">
-          {categories.map((cat, idx) => (
-            <motion.article
+          {categories.map((cat) => (
+            <article
               key={cat.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-50px' }}
-              transition={{ duration: 0.6, delay: idx * 0.05, ease }}
               className="skills-apple-category"
             >
               <div className="skills-apple-category-head">
                 <h3>{cat.label}</h3>
                 <p>{cat.summary}</p>
+                <div
+                  className="skills-category-data"
+                  role="img"
+                  aria-label={`${cat.items.length} éléments listés dans ${cat.label}`}
+                >
+                  <span className="skills-category-count" aria-hidden="true">{cat.items.length} éléments</span>
+                  <span className="skills-category-track" aria-hidden="true">
+                    <motion.span
+                      className="skills-category-fill"
+                      initial={{ scaleX: reduceMotion ? 1 : 0 }}
+                      whileInView={{ scaleX: 1 }}
+                      viewport={{ margin: '-40px' }}
+                      transition={{ duration: reduceMotion ? 0.01 : 0.72, ease }}
+                      style={{ width: `${(cat.items.length / maxCategoryItems) * 100}%` }}
+                    />
+                  </span>
+                </div>
               </div>
               <ul className="skills-apple-list" aria-label={cat.label}>
                 {cat.items.map((item) => (
@@ -99,7 +115,7 @@ export default function Skills() {
                   </li>
                 ))}
               </ul>
-            </motion.article>
+            </article>
           ))}
         </div>
       </div>

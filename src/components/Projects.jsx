@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { LayoutGroup, motion } from 'framer-motion';
 import { ArrowUpRight, ChevronRight, Code2 } from 'lucide-react';
 import ProjectDetailModal from './ProjectDetailModal';
 import { BlockchainPreview, SchoolManagementPreview, ITAssetPreview } from './ProjectPreviews';
@@ -88,6 +88,7 @@ export default function Projects() {
 
   return (
     <section id="projects" className="projects-section apple-section">
+      <LayoutGroup id="portfolio-project-details">
       <div className="section-container">
         <div className="apple-section-head apple-section-head--center">
           <motion.p
@@ -126,10 +127,10 @@ export default function Projects() {
           {projects.map((project, index) => (
             <motion.article
               key={project.id}
-              initial={{ opacity: 0, y: 26 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, x: index % 2 === 0 ? -26 : 26 }}
+              whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.75, ease }}
+              transition={{ duration: 0.72, delay: Math.min(index * 0.04, 0.16), ease }}
               className={`project-showcase-row ${index % 2 === 1 ? 'is-reversed' : ''} accent-${project.accent}`}
             >
               <div className="project-showcase-copy">
@@ -164,9 +165,13 @@ export default function Projects() {
               </div>
 
               <div className="project-showcase-visual">
-                <div className="project-showcase-visual-frame">
+                <motion.div
+                  layoutId={`project-preview-${project.id}`}
+                  transition={{ layout: { duration: 0.48, ease: [0.22, 1, 0.36, 1] } }}
+                  className="project-showcase-visual-frame shared-project-preview"
+                >
                   <ProjectVisual type={project.previewType} />
-                </div>
+                </motion.div>
               </div>
             </motion.article>
           ))}
@@ -190,6 +195,7 @@ export default function Projects() {
         isOpen={Boolean(activeModalProject)}
         onClose={() => setActiveModalProject(null)}
       />
+      </LayoutGroup>
     </section>
   );
 }

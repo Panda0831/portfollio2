@@ -1,9 +1,7 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, MotionConfig } from 'framer-motion';
 import './index.css';
 import './App.css';
 import { ThemeProvider } from './contexts/ThemeContext';
-import Loader from './components/Loader';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -15,14 +13,13 @@ import Contact from './components/Contact';
 import Footer from './components/Footer';
 import ScrollProgress from './components/ScrollProgress';
 import ScrollToTop from './components/ScrollToTop';
+import UIEffects from './components/UIEffects';
 
 function App() {
-  const [loading, setLoading] = useState(true);
-
   return (
     <ThemeProvider>
+      <MotionConfig reducedMotion="user">
       <div className="portfolio-app">
-        {loading && <Loader onComplete={() => setLoading(false)} />}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -30,6 +27,7 @@ function App() {
           className="app-main-wrapper"
         >
           <ScrollProgress />
+          <UIEffects />
           <Navbar />
 
           <main>
@@ -46,6 +44,7 @@ function App() {
           <ScrollToTop />
         </motion.div>
       </div>
+      </MotionConfig>
     </ThemeProvider>
   );
 }
