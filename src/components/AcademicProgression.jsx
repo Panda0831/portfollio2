@@ -4,6 +4,7 @@ import { useGLTF } from '@react-three/drei';
 import { motion, AnimatePresence, useInView, useReducedMotion } from 'framer-motion';
 import * as THREE from 'three';
 import targetUrl from '../assets/cible.glb';
+import SectionObject from './SectionObject';
 
 const academicStages = [
   {
@@ -179,6 +180,7 @@ export default function AcademicProgression() {
             <p className="section-lead-desc">
               Licence Génie Logiciel à l’ESMIA Innovation depuis 2024. Des fondations en systèmes à une spécialisation fullstack et data.
             </p>
+            <SectionObject shape="ring" />
           </header>
           <TargetVisual reduceMotion={reduceMotion} />
         </div>

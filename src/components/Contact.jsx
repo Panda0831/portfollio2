@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Send, Copy, Check } from 'lucide-react';
 import { motion } from 'framer-motion';
+import SectionObject from './SectionObject';
 
 const contactEase = [0.28, 0.11, 0.32, 1];
 
@@ -61,6 +62,7 @@ export default function Contact() {
             Vous recherchez un étudiant ingénieur rigoureux pour renforcer votre équipe technique ? 
             Je suis à votre écoute pour échanger sur vos défis technologiques et vos opportunités de stage.
           </p>
+          <SectionObject shape="ring" />
         </div>
 
         {/* Contact Grid: Info + Form */}

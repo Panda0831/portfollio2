@@ -1,5 +1,6 @@
 import { ArrowUp, Code2, BriefcaseBusiness, Mail } from 'lucide-react';
 import { motion } from 'framer-motion';
+import SectionObject from './SectionObject';
 
 const footerEase = [0.28, 0.11, 0.32, 1];
 
@@ -26,6 +27,7 @@ export default function Footer() {
           transition={{ duration: 0.65, ease: footerEase }}
           className="footer-cta"
         >
+          <SectionObject shape="orb" />
           <p className="footer-cta-eyebrow">Disponible dès le 30 décembre 2026</p>
           <h2 className="footer-cta-title">Ouvert aux opportunités de stage.</h2>
           <p className="footer-cta-text">

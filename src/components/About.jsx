@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
+import SectionObject from './SectionObject';
 
 const ease = [0.28, 0.11, 0.32, 1];
 const editorialLines = {
@@ -131,6 +132,7 @@ export default function About() {
             <span className="about-title-line"><motion.span variants={reduceMotion ? undefined : editorialLine}>Comprendre les fondations.</motion.span></span>
             <span className="about-title-line"><motion.span variants={reduceMotion ? undefined : editorialLine}>Construire des logiciels solides.</motion.span></span>
           </motion.h2>
+          <SectionObject shape="orb" />
         </div>
 
         <div className="about-editorial">

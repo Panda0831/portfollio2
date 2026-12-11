@@ -3,6 +3,7 @@ import { LayoutGroup, motion } from 'framer-motion';
 import { ArrowUpRight, ChevronRight, Code2 } from 'lucide-react';
 import ProjectDetailModal from './ProjectDetailModal';
 import { BlockchainPreview, SchoolManagementPreview, ITAssetPreview } from './ProjectPreviews';
+import SectionObject from './SectionObject';
 
 const ease = [0.28, 0.11, 0.32, 1];
 
@@ -142,6 +143,7 @@ export default function Projects() {
             Des réalisations qui mettent l’accent sur la modélisation, la fiabilité du backend et la clarté de
             l’expérience.
           </motion.p>
+          <SectionObject shape="prism" />
         </div>
 
         <div className="projects-showcase">

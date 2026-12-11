@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
+import SectionObject from './SectionObject';
 
 const ease = [0.28, 0.11, 0.32, 1];
 
@@ -69,6 +70,7 @@ export default function Skills() {
             <br />
             Du modèle de données à l’interface.
           </motion.h2>
+          <SectionObject shape="orb" />
           <motion.p
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}

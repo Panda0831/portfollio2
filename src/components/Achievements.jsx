@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
+import SectionObject from './SectionObject';
 
 const awardEase = [0.28, 0.11, 0.32, 1];
 
@@ -127,6 +128,7 @@ export default function Achievements() {
             preuves concrètes de mon implication au-delà du programme
             académique.
           </p>
+          <SectionObject shape="prism" />
         </div>
 
         {/* Academic Honor Spotlight Banner */}
