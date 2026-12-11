@@ -74,12 +74,33 @@ const projects = [
     github: 'https://github.com/Panda0831',
     accent: 'graphite',
   },
+  {
+    id: 'project-slot-04',
+    title: 'Nouveau projet',
+    category: 'Projet à compléter',
+    previewType: 'placeholder',
+    description: 'Présentation, contexte et résultats à ajouter.',
+    tech: [],
+    draft: true,
+    accent: 'blue',
+  },
+  {
+    id: 'project-slot-05',
+    title: 'Nouveau projet',
+    category: 'Projet à compléter',
+    previewType: 'placeholder',
+    description: 'Présentation, contexte et résultats à ajouter.',
+    tech: [],
+    draft: true,
+    accent: 'blue',
+  },
 ];
 
 function ProjectVisual({ type }) {
   if (type === 'blockchain') return <BlockchainPreview />;
   if (type === 'school') return <SchoolManagementPreview />;
   if (type === 'it-asset') return <ITAssetPreview />;
+  if (type === 'placeholder') return <div className="project-preview-placeholder" aria-label="Capture du projet à ajouter" />;
   return null;
 }
 
@@ -131,21 +152,21 @@ export default function Projects() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: '-60px' }}
               transition={{ duration: 0.72, delay: Math.min(index * 0.04, 0.16), ease }}
-              className={`project-showcase-row ${index % 2 === 1 ? 'is-reversed' : ''} accent-${project.accent}`}
+              className={`project-showcase-row ${index % 2 === 1 ? 'is-reversed' : ''}${project.draft ? ' is-draft' : ''} accent-${project.accent}`}
             >
               <div className="project-showcase-copy">
                 <p className="project-showcase-category">{project.category}</p>
                 <h3 className="project-showcase-title">{project.title}</h3>
-                <p className="project-showcase-problem">
+                {!project.draft && <p className="project-showcase-problem">
                   <span>Problématique.</span> {project.problem}
-                </p>
+                </p>}
                 <p className="project-showcase-desc">{project.description}</p>
-                <ul className="project-showcase-tech" aria-label="Technologies">
+                {project.tech.length > 0 && <ul className="project-showcase-tech" aria-label="Technologies">
                   {project.tech.map((t) => (
                     <li key={t}>{t}</li>
                   ))}
-                </ul>
-                <div className="project-showcase-actions">
+                </ul>}
+                {!project.draft && <div className="project-showcase-actions">
                   <button
                     type="button"
                     onClick={() => setActiveModalProject(project)}
@@ -161,7 +182,7 @@ export default function Projects() {
                   >
                     GitHub <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
-                </div>
+                </div>}
               </div>
 
               <div className="project-showcase-visual">
