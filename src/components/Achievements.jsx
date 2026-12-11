@@ -2,6 +2,28 @@ import { motion } from "framer-motion";
 
 const achievementsList = [
   {
+    type: "competition",
+    title: "Concours interne d’algorithmique — double vainqueur",
+    organization: "ESMIA Innovation",
+    year: "2 victoires",
+    description:
+      "Deux fois gagnant du concours interne d’algorithmique de l’ESMIA.",
+    metrics: [],
+  },
+  {
+    type: "hackathon",
+    title: "Mobi’501 — 3e place au Hackathon GSN",
+    organization: "Grand Salon du Numérique · Madagascar",
+    year: "3e place",
+    description:
+      "Prototype d’aide à la décision pour le recensement, la validation et le contrôle des tuk-tuk et cyclo-pousse de Toamasina.",
+    metrics: [
+      "API Django REST et PostgreSQL/PostGIS",
+      "Application web Angular et prototype mobile Expo",
+      "Cinq agents Gemini côté serveur",
+    ],
+  },
+  {
     type: "hackathon ",
     title: "Hackathon interne ESMIA (Fullstack/coup de coeur)",
     organization: "ESMIA Innovation",
@@ -115,21 +137,17 @@ export default function Achievements() {
           className="honor-spotlight-card glass-panel interactive"
         >
           <div className="spotlight-left">
-            <p className="spotlight-rank">ESMIA Innovation · Licence Génie Logiciel</p>
+            <p className="spotlight-rank">Concours d’algorithmique · Hackathon GSN</p>
             <h3 className="spotlight-title">
-              1er au semestre 4 — Licence Génie Logiciel
+              Deux fois vainqueur à l’ESMIA, 3e au GSN.
             </h3>
             <p className="spotlight-text">
-              Meilleure moyenne du semestre 4 à l’
-              <strong>ESMIA Innovation (Antanimena)</strong>, à l’issue d’une
-              progression régulière : 12.45 (S1), 14.15 (S2), 15.30 (S3), 15.49
-              (S4). Un travail constant sur les fondamentaux, les projets
-              appliqués et la rigueur de conception.
+              Au Grand Salon du Numérique à Madagascar, Mobi’501 a obtenu la troisième place. Le projet aide à la décision pour le recensement et le contrôle des tuk-tuk et cyclo-pousse de Toamasina.
             </p>
             <div className="spotlight-facts">
-              <span><strong>15,49 / 20</strong> moyenne au S4</span>
-              <span><strong>+3,04 points</strong> depuis le S1</span>
-              <span><strong>7 ateliers</strong> suivis depuis 2024</span>
+              <span><strong>2× gagnant</strong> concours interne d’algorithmique</span>
+              <span><strong>3e place</strong> Hackathon GSN</span>
+              <span><strong>Mobi’501</strong> projet primé</span>
             </div>
           </div>
         </motion.div>
@@ -158,14 +176,16 @@ export default function Achievements() {
 
               <p className="ach-desc">{item.description}</p>
 
-              <div className="ach-metrics-list">
-                {item.metrics.map((m, i) => (
-                  <div key={i} className="ach-metric-item">
-                    <span className="ach-bullet" />
-                    <span>{m}</span>
-                  </div>
-                ))}
-              </div>
+              {item.metrics.length > 0 && (
+                <div className="ach-metrics-list">
+                  {item.metrics.map((m) => (
+                    <div key={m} className="ach-metric-item">
+                      <span className="ach-bullet" />
+                      <span>{m}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </motion.div>
           ))}
         </div>
