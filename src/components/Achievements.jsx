@@ -1,20 +1,34 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+
+const awardEase = [0.28, 0.11, 0.32, 1];
 
 const achievementsList = [
   {
+    type: "hackathon",
+    title: "HAZO LOVA IA",
+    organization: "IndabaX Madagascar × FCOI",
+    recognition: "1re place",
+    description:
+      "Application de suivi des vanilles à Madagascar, avec une IA qui analyse la qualité des gousses à partir de photos.",
+    metrics: [
+      "Analyse photographique des gousses de vanille",
+      "Suivi de la production de vanille à Madagascar",
+    ],
+  },
+  {
     type: "competition",
-    title: "Concours interne d’algorithmique — double vainqueur",
+    title: "Concours interne d’algorithmique",
     organization: "ESMIA Innovation",
-    year: "2 victoires",
+    recognition: "2 victoires",
     description:
       "Deux fois gagnant du concours interne d’algorithmique de l’ESMIA.",
     metrics: [],
   },
   {
     type: "hackathon",
-    title: "Mobi’501 — 3e place au Hackathon GSN",
+    title: "Mobi’501",
     organization: "Grand Salon du Numérique · Madagascar",
-    year: "3e place",
+    recognition: "3e place",
     description:
       "Prototype d’aide à la décision pour le recensement, la validation et le contrôle des tuk-tuk et cyclo-pousse de Toamasina.",
     metrics: [
@@ -24,32 +38,17 @@ const achievementsList = [
     ],
   },
   {
-    type: "hackathon ",
-    title: "Hackathon interne ESMIA (Fullstack/coup de coeur)",
+    type: "hackathon",
+    title: "Application de suivi de grossesse",
     organization: "ESMIA Innovation",
     year: "Hackathon",
-    grade: "Application de suivi de grossesse",
+    recognition: "Coup de cœur",
     description:
       "Conception et développement d’une application de suivi de grossesse en équipe, du modèle de données aux écrans, dans un format sprint avec livrable fonctionnel à la fin de l’événement.",
     metrics: [
       "Développement fullstack sous contrainte de temps",
       "Modélisation des données et interface utilisateur",
       "Travail d’équipe et présentation du livrable",
-    ],
-  },
-  {
-    type: "hackathon ",
-    title: "Prototypes (1er place)",
-    organization: "INDABAX MADAGASCAR X FCOI",
-    year: "Hackathon",
-    grade: "HAZO LOVA IA",
-    description:
-      "Conception et développement d’une application de suivi des vanilles a madagascar  suivi par une IA de reconnaissances par photo des qualite des vanilles a madagascar",
-    metrics: [
-      "Développement fullstack sous contrainte de temps",
-      "Modélisation des données et interface utilisateur",
-      "Travail d’équipe et présentation du livrable",
-      "Integration d'une IA d'analyse photographique des gousses de vanilles",
     ],
   },
   {
@@ -108,6 +107,8 @@ const achievementsList = [
 ];
 
 export default function Achievements() {
+  const reduceMotion = useReducedMotion();
+
   return (
     <section id="achievements" className="achievements-section">
       <div className="section-container">
@@ -130,24 +131,25 @@ export default function Achievements() {
 
         {/* Academic Honor Spotlight Banner */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          viewport={{ margin: "-60px" }}
+          transition={{ duration: reduceMotion ? 0.18 : 0.48, ease: awardEase }}
           className="honor-spotlight-card glass-panel interactive"
         >
           <div className="spotlight-left">
-            <p className="spotlight-rank">Concours d’algorithmique · Hackathon GSN</p>
+            <p className="spotlight-rank">IndabaX · ESMIA Innovation · Grand Salon du Numérique</p>
             <h3 className="spotlight-title">
-              Deux fois vainqueur à l’ESMIA, 3e au GSN.
+              Une 1re place, deux victoires et un podium au GSN.
             </h3>
             <p className="spotlight-text">
-              Au Grand Salon du Numérique à Madagascar, Mobi’501 a obtenu la troisième place. Le projet aide à la décision pour le recensement et le contrôle des tuk-tuk et cyclo-pousse de Toamasina.
+              HAZO LOVA IA a remporté la première place à IndabaX Madagascar × FCOI. À l’ESMIA, deux victoires au concours d’algorithmique et un coup de cœur en hackathon. Mobi’501 a obtenu la troisième place au Grand Salon du Numérique à Madagascar.
             </p>
             <div className="spotlight-facts">
-              <span><strong>2× gagnant</strong> concours interne d’algorithmique</span>
-              <span><strong>3e place</strong> Hackathon GSN</span>
-              <span><strong>Mobi’501</strong> projet primé</span>
+              <span><strong>1re place</strong> HAZO LOVA IA</span>
+              <span><strong>2× gagnant</strong> concours d’algorithmique</span>
+              <span><strong>Coup de cœur</strong> hackathon ESMIA</span>
+              <span><strong>3e place</strong> Mobi’501 · GSN</span>
             </div>
           </div>
         </motion.div>
@@ -157,21 +159,28 @@ export default function Achievements() {
           {achievementsList.map((item, index) => (
             <motion.div
               key={item.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
+              initial={reduceMotion
+                ? { opacity: 0 }
+                : item.recognition
+                  ? { opacity: 0, scale: 0.985, y: 8 }
+                  : { opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, scale: 1, y: 0 }}
+              viewport={{ margin: "-60px" }}
               transition={{
-                duration: 0.5,
-                delay: index * 0.08,
-                ease: [0.22, 1, 0.36, 1],
+                duration: reduceMotion ? 0.18 : 0.42,
+                delay: reduceMotion ? 0 : Math.min(index * 0.035, 0.16),
+                ease: awardEase,
               }}
-              className="achievement-card glass-panel interactive"
+              className={`achievement-card glass-panel${item.recognition ? ' achievement-card--recognition' : ''}`}
             >
+              {item.recognition && <p className="achievement-recognition">{item.recognition}</p>}
               <h4 className="ach-title">{item.title}</h4>
               <div className="ach-meta">
                 <span className="ach-org">{item.organization}</span>
-                <span className="ach-dot">•</span>
-                <span className="ach-year">{item.year}</span>
+                {item.year && <>
+                  <span className="ach-dot">•</span>
+                  <span className="ach-year">{item.year}</span>
+                </>}
               </div>
 
               <p className="ach-desc">{item.description}</p>
