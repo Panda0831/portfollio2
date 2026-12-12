@@ -95,8 +95,8 @@ export default function HeroScene() {
     >
       {sceneVisible && <Canvas
         camera={{ position: [0, 0, 5.3], fov: 38 }}
-        dpr={[1, 1.4]}
-        gl={{ alpha: true, antialias: true }}
+        dpr={[1, 1]}
+        gl={{ alpha: true, antialias: false, powerPreference: 'low-power' }}
       >
         <ambientLight intensity={1.9} />
         <directionalLight
@@ -120,4 +120,3 @@ export default function HeroScene() {
   );
 }
 
-useGLTF.preload(deathUrl);

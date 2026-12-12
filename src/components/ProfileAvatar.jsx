@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import { useInView, useReducedMotion } from 'framer-motion';
@@ -50,7 +50,7 @@ export default function ProfileAvatar() {
     <div ref={host} className="profile-avatar" aria-hidden="true">
       <span className="profile-avatar-glow" />
       {visible && (
-        <Canvas frameloop={reduceMotion ? 'demand' : 'always'} camera={{ position: [0, 0.12, 3.5], fov: 34 }} dpr={[1, 1.2]} gl={{ alpha: true, antialias: true }}>
+        <Canvas frameloop={reduceMotion ? 'demand' : 'always'} camera={{ position: [0, 0.12, 3.5], fov: 34 }} dpr={[1, 1]} gl={{ alpha: true, antialias: false, powerPreference: 'low-power' }}>
           <ambientLight intensity={1.8} />
           <directionalLight position={[2, 3, 5]} intensity={2.8} color="#e8f4eb" />
           <pointLight position={[-2, 1, 2]} intensity={7} color="#59b9a4" />
@@ -62,4 +62,3 @@ export default function ProfileAvatar() {
   );
 }
 
-useGLTF.preload(foxUrl);

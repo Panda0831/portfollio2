@@ -54,7 +54,7 @@ export default function SectionObject({ shape = 'orb', variant = 'cat' }) {
   return (
     <span className={`section-object section-object--${shape}`} aria-hidden="true">
       <span ref={host} className="section-object-canvas">
-        {visible && <Canvas frameloop={reduceMotion ? 'demand' : 'always'} camera={{ position: [0, 0, 3.4], fov: 36 }} dpr={[1, 1]} gl={{ alpha: true, antialias: true }}>
+        {visible && <Canvas frameloop={reduceMotion ? 'demand' : 'always'} camera={{ position: [0, 0, 3.4], fov: 36 }} dpr={[1, 1]} gl={{ alpha: true, antialias: false, powerPreference: 'low-power' }}>
           <ambientLight intensity={1.9} />
           <directionalLight position={[2, 3, 4]} intensity={2.6} color="#e2f2e9" />
           <pointLight position={[-2, 1, 2]} intensity={5} color="#59b9a4" />
@@ -67,4 +67,3 @@ export default function SectionObject({ shape = 'orb', variant = 'cat' }) {
   );
 }
 
-Object.values(models).forEach((url) => useGLTF.preload(url));
