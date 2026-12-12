@@ -67,7 +67,7 @@ export default function Contact() {
             Vous recherchez un étudiant ingénieur rigoureux pour renforcer votre équipe technique ? 
             Je suis à votre écoute pour échanger sur vos défis technologiques et vos opportunités de stage.
           </p>
-          <SectionObject shape="ring" />
+          <SectionObject shape="ring" variant="dog" />
         </motion.div>
 
         {/* Contact Grid: Info + Form */}

@@ -81,15 +81,15 @@ function AcademicTarget({ reduceMotion }) {
     const bounds = new THREE.Box3().setFromObject(clone);
     const size = bounds.getSize(new THREE.Vector3());
     const center = bounds.getCenter(new THREE.Vector3());
-    const fit = 2.1 / Math.max(size.x, size.y, size.z, 0.001);
-    clone.position.sub(center.multiplyScalar(fit));
+    const fit = 2.8 / Math.max(size.x, size.y, size.z, 0.001);
     clone.scale.setScalar(fit);
+    clone.position.copy(center).multiplyScalar(-fit);
     return clone;
   }, [scene]);
 
   useFrame(({ clock }) => {
     if (!group.current || reduceMotion) return;
-    const time = clock.getElapsedTime();
+    const time = clock.elapsedTime;
     group.current.position.y = Math.sin(time * 1.05) * 0.07;
     group.current.scale.setScalar(1 + Math.sin(time * 1.05) * 0.012);
   });
@@ -180,7 +180,7 @@ export default function AcademicProgression() {
             <p className="section-lead-desc">
               Licence Génie Logiciel à l’ESMIA Innovation depuis 2024. Des fondations en systèmes à une spécialisation fullstack et data.
             </p>
-            <SectionObject shape="ring" />
+            <SectionObject shape="ring" variant="bird" />
           </header>
           <TargetVisual reduceMotion={reduceMotion} />
         </div>

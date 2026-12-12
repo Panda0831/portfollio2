@@ -1893,7 +1893,7 @@ html[data-theme='dark'] .projects-carousel .project-showcase-row:nth-child(n) { 
   top: 30%;
   right: clamp(8px, 4vw, 54px);
   display: block;
-  width: clamp(42px, 5.5vw, 68px);
+  width: clamp(64px, 7vw, 92px);
   aspect-ratio: 1;
   pointer-events: none;
   perspective: 500px;
@@ -1944,7 +1944,7 @@ html[data-theme='dark'] .projects-carousel .project-showcase-row:nth-child(n) { 
   to { transform: rotateX(67deg) rotateZ(-28deg) rotate(360deg); }
 }
 @media (max-width: 700px) {
-  .section-object { top: 12%; right: 8px; width: 38px; opacity: .66; }
+  .section-object { top: 12%; right: 8px; width: 52px; opacity: .72; }
   .section-object-core { animation-duration: 9s; }
 }
 @media (prefers-reduced-motion: reduce) {

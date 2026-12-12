@@ -128,7 +128,7 @@ export default function Achievements() {
             preuves concrètes de mon implication au-delà du programme
             académique.
           </p>
-          <SectionObject shape="prism" />
+          <SectionObject shape="prism" variant="wolf" />
         </div>
 
         {/* Academic Honor Spotlight Banner */}

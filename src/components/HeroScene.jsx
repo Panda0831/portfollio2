@@ -7,23 +7,24 @@ import {
   useScroll,
   useTransform,
 } from "framer-motion";
+import { clone } from "three/addons/utils/SkeletonUtils.js";
 import * as THREE from "three";
-import balanceUrl from "../assets/la_mort.glb";
-import lanternUrl from "../assets/astronautes.glb";
+import deathUrl from "../assets/la_mort.glb";
 
 function Model({ url, position, rotation, scale = 1, reduceMotion }) {
   const group = useRef(null);
   const { scene } = useGLTF(url);
   const model = useMemo(() => {
-    const clone = scene.clone(true);
-    const bounds = new THREE.Box3().setFromObject(clone);
+    const instance = clone(scene);
+    instance.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(instance);
     const size = bounds.getSize(new THREE.Vector3());
     const center = bounds.getCenter(new THREE.Vector3());
-    const fit = 1.55 / Math.max(size.x, size.y, size.z, 0.001);
-    clone.position.sub(center.multiplyScalar(fit));
-    clone.scale.setScalar(fit);
+    const fit = 2.35 / Math.max(size.x, size.y, size.z, 0.001);
+    instance.scale.setScalar(fit);
+    instance.position.copy(center).multiplyScalar(-fit);
 
-    return clone;
+    return instance;
   }, [scene]);
 
   useFrame(({ pointer, clock }, delta) => {
@@ -36,7 +37,9 @@ function Model({ url, position, rotation, scale = 1, reduceMotion }) {
     );
     group.current.position.y = THREE.MathUtils.damp(
       group.current.position.y,
-      position[1] + pointer.y * 0.26 + Math.sin(clock.getElapsedTime() * 2.2) * 0.07,
+      position[1] +
+        pointer.y * 0.26 +
+        Math.sin(clock.elapsedTime * 2.2) * 0.07,
       4,
       delta,
     );
@@ -103,17 +106,10 @@ export default function HeroScene() {
         <pointLight position={[3, -1, 2]} intensity={5} color="#c64391" />
         <Suspense fallback={null}>
           <Model
-            url={balanceUrl}
-            position={[-0.65, 0.04, 0]}
-            rotation={[0.12, -0.35, -0.08]}
-            scale={1.03}
-            reduceMotion={reduceMotion}
-          />
-          <Model
-            url={lanternUrl}
-            position={[1.04, -0.52, 0.25]}
-            rotation={[0.12, 0.4, 0.08]}
-            scale={0.76}
+            url={deathUrl}
+            position={[0.1, 0.02, 0]}
+            rotation={[0.08, -0.3, -0.04]}
+            scale={1.1}
             reduceMotion={reduceMotion}
           />
         </Suspense>
@@ -122,5 +118,4 @@ export default function HeroScene() {
   );
 }
 
-useGLTF.preload(balanceUrl);
-useGLTF.preload(lanternUrl);
+useGLTF.preload(deathUrl);

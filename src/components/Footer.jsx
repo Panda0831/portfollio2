@@ -27,7 +27,7 @@ export default function Footer() {
           transition={{ duration: 0.65, ease: footerEase }}
           className="footer-cta"
         >
-          <SectionObject shape="orb" />
+          <SectionObject shape="orb" variant="bush" />
           <p className="footer-cta-eyebrow">Disponible dès le 30 décembre 2026</p>
           <h2 className="footer-cta-title">Ouvert aux opportunités de stage.</h2>
           <p className="footer-cta-text">

@@ -70,7 +70,7 @@ export default function Skills() {
             <br />
             Du modèle de données à l’interface.
           </motion.h2>
-          <SectionObject shape="orb" />
+          <SectionObject shape="orb" variant="shark" />
           <motion.p
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}

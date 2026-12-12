@@ -151,7 +151,7 @@ export default function Projects() {
             Des réalisations qui mettent l’accent sur la modélisation, la fiabilité du backend et la clarté de
             l’expérience.
           </motion.p>
-          <SectionObject shape="prism" />
+          <SectionObject shape="prism" variant="dragon" />
         </motion.div>
 
         <div ref={carouselRef} className="projects-carousel" style={{ height: `${projects.length * 100}vh` }} aria-roledescription="carousel" aria-label="Projets présentés">
