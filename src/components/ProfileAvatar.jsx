@@ -57,9 +57,9 @@ export default function ProfileAvatar() {
       {hasEntered && (
         <Canvas frameloop={visible ? 'always' : 'demand'} camera={{ position: [0, 0.12, 3.5], fov: 34 }} dpr={[1, 1.2]} gl={{ alpha: true, antialias: true }}>
           <ambientLight intensity={1.8} />
-          <directionalLight position={[2, 3, 5]} intensity={2.8} color="#e8f7ff" />
-          <pointLight position={[-2, 1, 2]} intensity={7} color="#67c2eb" />
-          <pointLight position={[1, -1, 1]} intensity={2.5} color="#c64391" />
+          <directionalLight position={[2, 3, 5]} intensity={2.8} color="#e8f4eb" />
+          <pointLight position={[-2, 1, 2]} intensity={7} color="#59b9a4" />
+          <pointLight position={[1, -1, 1]} intensity={2.5} color="#d28a61" />
           <Suspense fallback={null}><RunningRobot reduceMotion={reduceMotion} /></Suspense>
         </Canvas>
       )}

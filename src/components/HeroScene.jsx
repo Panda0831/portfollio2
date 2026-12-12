@@ -9,7 +9,7 @@ import {
 } from "framer-motion";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import * as THREE from "three";
-import deathUrl from "../assets/la_mort.glb";
+import deathUrl from "../assets/la_mort_optimized.glb";
 
 function Model({ url, position, rotation, scale = 1, reduceMotion }) {
   const group = useRef(null);
@@ -100,10 +100,10 @@ export default function HeroScene() {
         <directionalLight
           position={[3, 4, 5]}
           intensity={2.8}
-          color="#dff1fa"
+          color="#e2f2e9"
         />
-        <pointLight position={[-3, 1, 2]} intensity={18} color="#67c2eb" />
-        <pointLight position={[3, -1, 2]} intensity={5} color="#c64391" />
+        <pointLight position={[-3, 1, 2]} intensity={18} color="#59b9a4" />
+        <pointLight position={[3, -1, 2]} intensity={5} color="#d28a61" />
         <Suspense fallback={null}>
           <Model
             url={deathUrl}
