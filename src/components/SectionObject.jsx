@@ -20,9 +20,11 @@ function AccentModel({ url, scale, reduceMotion }) {
     return clone;
   }, [scene]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock, pointer }, delta) => {
     if (!group.current || reduceMotion) return;
     group.current.position.y = Math.sin(clock.getElapsedTime() * 1.15) * 0.055;
+    group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, pointer.y * 0.22, 4, delta);
+    group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, pointer.x * 0.3, 4, delta);
   });
 
   return <group ref={group} scale={scale}><primitive object={model} /></group>;

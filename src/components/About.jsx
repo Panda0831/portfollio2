@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
-import SectionObject from './SectionObject';
+import ProfileAvatar from './ProfileAvatar';
 
 const ease = [0.28, 0.11, 0.32, 1];
 const editorialLines = {
@@ -132,7 +132,6 @@ export default function About() {
             <span className="about-title-line"><motion.span variants={reduceMotion ? undefined : editorialLine}>Comprendre les fondations.</motion.span></span>
             <span className="about-title-line"><motion.span variants={reduceMotion ? undefined : editorialLine}>Construire des logiciels solides.</motion.span></span>
           </motion.h2>
-          <SectionObject shape="orb" />
         </div>
 
         <div className="about-editorial">
@@ -169,6 +168,7 @@ export default function About() {
             transition={{ duration: reduceMotion ? 0.2 : 0.55, delay: reduceMotion ? 0 : 0.12, ease }}
             className="about-aside"
           >
+            <ProfileAvatar />
             <div className="about-stats">
               <Stat value="15.49" suffix="/20" label="Moyenne" note="Semestre 4" />
               <Stat value="1" suffix="er" label="Classement" note="Promotion, semestre 4" />

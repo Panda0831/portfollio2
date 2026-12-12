@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { LayoutGroup, motion } from 'framer-motion';
+import { useRef, useState } from 'react';
+import { LayoutGroup, motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowUpRight, ChevronRight, Code2 } from 'lucide-react';
 import ProjectDetailModal from './ProjectDetailModal';
 import { BlockchainPreview, SchoolManagementPreview, ITAssetPreview } from './ProjectPreviews';
@@ -107,12 +107,20 @@ function ProjectVisual({ type }) {
 
 export default function Projects() {
   const [activeModalProject, setActiveModalProject] = useState(null);
+  const sectionRef = useRef(null);
+  const carouselRef = useRef(null);
+  const { scrollYProgress: sectionProgress } = useScroll({ target: sectionRef, offset: ['start end', 'end start'] });
+  const { scrollYProgress } = useScroll({ target: carouselRef, offset: ['start start', 'end end'] });
+  const trackX = useTransform(scrollYProgress, [0, 1], ['0%', `${-100 * (projects.length - 1) / projects.length}%`]);
+  const progressScale = useTransform(scrollYProgress, [0, 1], [1 / projects.length, 1]);
+  const headingOpacity = useTransform(sectionProgress, [0, 0.12, 0.24], [0, 1, 0]);
+  const headingY = useTransform(sectionProgress, [0, 0.12, 0.24], [28, 0, -34]);
 
   return (
-    <section id="projects" className="projects-section apple-section">
+    <section ref={sectionRef} id="projects" className="projects-section apple-section">
       <LayoutGroup id="portfolio-project-details">
       <div className="section-container">
-        <div className="apple-section-head apple-section-head--center">
+        <motion.div style={{ opacity: headingOpacity, y: headingY }} className="apple-section-head apple-section-head--center">
           <motion.p
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -144,16 +152,17 @@ export default function Projects() {
             l’expérience.
           </motion.p>
           <SectionObject shape="prism" />
-        </div>
+        </motion.div>
 
-        <div className="projects-showcase">
-          {projects.map((project, index) => (
+        <div ref={carouselRef} className="projects-carousel" style={{ height: `${projects.length * 100}vh` }} aria-roledescription="carousel" aria-label="Projets présentés">
+          <div className="projects-carousel-sticky">
+            <motion.div className="projects-showcase projects-showcase-track" style={{ x: trackX, width: `${projects.length * 100}%` }}>
+              {projects.map((project, index) => (
             <motion.article
               key={project.id}
-              initial={{ opacity: 0, x: index % 2 === 0 ? -26 : 26 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.72, delay: Math.min(index * 0.04, 0.16), ease }}
+              style={{ width: `${100 / projects.length}%`, flex: `0 0 ${100 / projects.length}%` }}
+              aria-roledescription="diapositive"
+              aria-label={`${index + 1} sur ${projects.length} : ${project.title}`}
               className={`project-showcase-row ${index % 2 === 1 ? 'is-reversed' : ''}${project.draft ? ' is-draft' : ''} accent-${project.accent}`}
             >
               <div className="project-showcase-copy">
@@ -197,7 +206,13 @@ export default function Projects() {
                 </motion.div>
               </div>
             </motion.article>
-          ))}
+              ))}
+            </motion.div>
+            <div className="projects-carousel-controls">
+              <span className="projects-carousel-count">Scroll pour découvrir les projets</span>
+              <div className="projects-carousel-progress" aria-hidden="true"><motion.span style={{ scaleX: progressScale }} /></div>
+            </div>
+          </div>
         </div>
 
         <motion.div

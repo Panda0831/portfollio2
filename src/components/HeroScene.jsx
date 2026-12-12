@@ -1,6 +1,6 @@
 import { Suspense, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, useGLTF } from "@react-three/drei";
+import { useGLTF } from "@react-three/drei";
 import {
   motion,
   useReducedMotion,
@@ -9,7 +9,7 @@ import {
 } from "framer-motion";
 import * as THREE from "three";
 import balanceUrl from "../assets/la_mort.glb";
-import lanternUrl from "../assets/cute_dragon.glb";
+import lanternUrl from "../assets/astronautes.glb";
 
 function Model({ url, position, rotation, scale = 1, reduceMotion }) {
   const group = useRef(null);
@@ -26,33 +26,44 @@ function Model({ url, position, rotation, scale = 1, reduceMotion }) {
     return clone;
   }, [scene]);
 
-  useFrame(({ pointer }, delta) => {
+  useFrame(({ pointer, clock }, delta) => {
     if (!group.current || reduceMotion) return;
-    group.current.rotation.y += delta * 0.12;
+    group.current.position.x = THREE.MathUtils.damp(
+      group.current.position.x,
+      position[0] + pointer.x * 0.36,
+      4,
+      delta,
+    );
+    group.current.position.y = THREE.MathUtils.damp(
+      group.current.position.y,
+      position[1] + pointer.y * 0.26 + Math.sin(clock.getElapsedTime() * 2.2) * 0.07,
+      4,
+      delta,
+    );
     group.current.rotation.x = THREE.MathUtils.damp(
       group.current.rotation.x,
-      rotation[0] + pointer.y * 0.12,
-      4,
+      rotation[0] + pointer.y * 0.32,
+      5,
+      delta,
+    );
+    group.current.rotation.y = THREE.MathUtils.damp(
+      group.current.rotation.y,
+      rotation[1] + pointer.x * 0.42,
+      5,
       delta,
     );
     group.current.rotation.z = THREE.MathUtils.damp(
       group.current.rotation.z,
-      rotation[2] + pointer.x * 0.1,
-      4,
+      rotation[2] - pointer.x * 0.16,
+      5,
       delta,
     );
   });
 
   return (
-    <Float
-      speed={reduceMotion ? 0 : 1.1}
-      rotationIntensity={reduceMotion ? 0 : 0.16}
-      floatIntensity={reduceMotion ? 0 : 0.4}
-    >
-      <group ref={group} position={position} rotation={rotation} scale={scale}>
-        <primitive object={model} />
-      </group>
-    </Float>
+    <group ref={group} position={position} rotation={rotation} scale={scale}>
+      <primitive object={model} />
+    </group>
   );
 }
 

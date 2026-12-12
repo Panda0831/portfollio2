@@ -1,11 +1,16 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Send, Copy, Check } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import SectionObject from './SectionObject';
 
 const contactEase = [0.28, 0.11, 0.32, 1];
 
 export default function Contact() {
+  const sectionRef = useRef(null);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start end', 'end start'] });
+  const headingOpacity = useTransform(scrollYProgress, [0, 0.14, 0.48], [0, 1, 0]);
+  const headingY = useTransform(scrollYProgress, [0, 0.14, 0.48], [30, 0, -28]);
+  const contentY = useTransform(scrollYProgress, [0.05, 0.3], [36, 0]);
   const [formData, setFormData] = useState({ name: '', email: '', subject: 'Proposition de Stage', message: '' });
   const [draftNotice, setDraftNotice] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -47,11 +52,11 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="contact-section">
+    <section ref={sectionRef} id="contact" className="contact-section">
       <div className="section-container">
         
         {/* Section Header */}
-        <div className="section-head-editorial">
+        <motion.div style={{ opacity: headingOpacity, y: headingY }} className="section-head-editorial">
           <div className="section-kicker">
             <span className="kicker-title">Contact</span>
           </div>
@@ -63,10 +68,10 @@ export default function Contact() {
             Je suis à votre écoute pour échanger sur vos défis technologiques et vos opportunités de stage.
           </p>
           <SectionObject shape="ring" />
-        </div>
+        </motion.div>
 
         {/* Contact Grid: Info + Form */}
-        <div className="contact-content-grid">
+        <motion.div style={{ y: contentY }} className="contact-content-grid">
           
           {/* Left Column: Direct Coordinates */}
           <motion.div
@@ -239,7 +244,7 @@ export default function Contact() {
             </div>
           </motion.div>
 
-        </div>
+        </motion.div>
 
       </div>
     </section>
