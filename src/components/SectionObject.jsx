@@ -54,13 +54,13 @@ export default function SectionObject({ shape = 'orb', variant = 'cat' }) {
   return (
     <span className={`section-object section-object--${shape}`} aria-hidden="true">
       <span ref={host} className="section-object-canvas">
-        <Canvas frameloop={!reduceMotion && visible ? 'always' : 'demand'} camera={{ position: [0, 0, 3.4], fov: 36 }} dpr={[1, 1]} gl={{ alpha: true, antialias: true }}>
+        {visible && <Canvas frameloop={reduceMotion ? 'demand' : 'always'} camera={{ position: [0, 0, 3.4], fov: 36 }} dpr={[1, 1]} gl={{ alpha: true, antialias: true }}>
           <ambientLight intensity={1.9} />
           <directionalLight position={[2, 3, 4]} intensity={2.6} color="#e2f2e9" />
           <pointLight position={[-2, 1, 2]} intensity={5} color="#59b9a4" />
           <pointLight position={[1, -1, 1]} intensity={2} color="#d28a61" />
           <Suspense fallback={null}><AccentModel url={url} fitSize={fitSize} reduceMotion={reduceMotion} /></Suspense>
-        </Canvas>
+        </Canvas>}
       </span>
       <span className="section-object-orbit" />
     </span>

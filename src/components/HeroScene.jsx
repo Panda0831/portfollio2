@@ -3,6 +3,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import {
   motion,
+  useInView,
   useReducedMotion,
   useScroll,
   useTransform,
@@ -72,6 +73,7 @@ function Model({ url, position, rotation, scale = 1, reduceMotion }) {
 
 export default function HeroScene() {
   const host = useRef(null);
+  const sceneVisible = useInView(host, { margin: '120px 0px' });
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: host,
@@ -91,7 +93,7 @@ export default function HeroScene() {
       style={{ y: sceneY, opacity: sceneOpacity }}
       aria-hidden="true"
     >
-      <Canvas
+      {sceneVisible && <Canvas
         camera={{ position: [0, 0, 5.3], fov: 38 }}
         dpr={[1, 1.4]}
         gl={{ alpha: true, antialias: true }}
@@ -113,7 +115,7 @@ export default function HeroScene() {
             reduceMotion={reduceMotion}
           />
         </Suspense>
-      </Canvas>
+      </Canvas>}
     </motion.div>
   );
 }

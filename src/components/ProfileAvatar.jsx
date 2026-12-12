@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import { useInView, useReducedMotion } from 'framer-motion';
@@ -44,18 +44,13 @@ function RunningRobot({ reduceMotion }) {
 export default function ProfileAvatar() {
   const host = useRef(null);
   const visible = useInView(host, { margin: '120px' });
-  const [hasEntered, setHasEntered] = useState(false);
   const reduceMotion = useReducedMotion();
-
-  useEffect(() => {
-    if (visible) setHasEntered(true);
-  }, [visible]);
 
   return (
     <div ref={host} className="profile-avatar" aria-hidden="true">
       <span className="profile-avatar-glow" />
-      {hasEntered && (
-        <Canvas frameloop={visible ? 'always' : 'demand'} camera={{ position: [0, 0.12, 3.5], fov: 34 }} dpr={[1, 1.2]} gl={{ alpha: true, antialias: true }}>
+      {visible && (
+        <Canvas frameloop={reduceMotion ? 'demand' : 'always'} camera={{ position: [0, 0.12, 3.5], fov: 34 }} dpr={[1, 1.2]} gl={{ alpha: true, antialias: true }}>
           <ambientLight intensity={1.8} />
           <directionalLight position={[2, 3, 5]} intensity={2.8} color="#e8f4eb" />
           <pointLight position={[-2, 1, 2]} intensity={7} color="#59b9a4" />

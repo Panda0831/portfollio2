@@ -103,12 +103,12 @@ function TargetVisual({ reduceMotion }) {
 
   return (
     <div ref={host} className="academic-target" aria-hidden="true">
-      <Canvas frameloop={!reduceMotion && isVisible ? 'always' : 'demand'} camera={{ position: [0, 0, 4.2], fov: 34 }} dpr={[1, 1.4]} gl={{ alpha: true, antialias: true }}>
+      {isVisible && <Canvas frameloop={reduceMotion ? 'demand' : 'always'} camera={{ position: [0, 0, 4.2], fov: 34 }} dpr={[1, 1.4]} gl={{ alpha: true, antialias: true }}>
         <ambientLight intensity={1.8} />
         <directionalLight position={[3, 4, 5]} intensity={2.5} color="#dff1fa" />
         <pointLight position={[-2, 1, 2]} intensity={7} color="#c64391" />
         <Suspense fallback={null}><AcademicTarget reduceMotion={reduceMotion} /></Suspense>
-      </Canvas>
+      </Canvas>}
     </div>
   );
 }
