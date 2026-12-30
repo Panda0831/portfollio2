@@ -168,17 +168,7 @@ function ProjectScaleCard({ project, index, total, onOpen }) {
           transition={{ layout: { duration: 0.48, ease: [0.22, 1, 0.36, 1] } }}
           className="project-showcase-visual-frame shared-project-preview"
         >
-          <span className="project-preview-index" aria-hidden="true">
-            {String(index + 1).padStart(2, '0')}
-          </span>
-          <div className="project-preview-meta" aria-hidden="true">
-            <span className="project-preview-label">Aperçu</span>
-            <span className="project-preview-count">
-              {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-            </span>
-          </div>
           <ProjectVisual type={project.previewType} />
-          <span className="project-preview-title" aria-hidden="true">{project.title}</span>
         </motion.div>
       </div>
     </motion.article>
