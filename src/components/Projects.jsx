@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { LayoutGroup, motion, useScroll, useTransform } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { LayoutGroup, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowUpRight, ChevronRight, Code2 } from 'lucide-react';
 import ProjectDetailModal from './ProjectDetailModal';
 import { BlockchainPreview, SchoolManagementPreview, ITAssetPreview } from './ProjectPreviews';
@@ -96,6 +96,7 @@ const projects = [
     accent: 'blue',
   },
 ];
+const featuredProjects = projects.filter((project) => !project.draft);
 
 function ProjectVisual({ type }) {
   if (type === 'blockchain') return <BlockchainPreview />;
@@ -105,14 +106,127 @@ function ProjectVisual({ type }) {
   return null;
 }
 
+function ProjectSlide({ project, index, total, progress, activeIndex, cardWidth, onOpen }) {
+  const reduceMotion = useReducedMotion();
+  const relativePosition = useTransform(progress, (value) => index - value * (total - 1));
+  const copyOpacity = useTransform(relativePosition, [-2, -1.2, -0.72, 0, 0.72, 1.2, 2], [0, 0, 0.28, 1, 0.28, 0, 0]);
+  const visualY = useTransform(relativePosition, [-2, -1, 0, 1, 2], [14, 7, 0, -7, -14]);
+  const visualScale = useTransform(relativePosition, [-2, -1, 0, 1, 2], [1.025, 1.012, 1, 1.012, 1.025]);
+  const arcY = useTransform(relativePosition, [-2, -1, 0, 1, 2], [54, 18, 0, 18, 54]);
+  const arcRotate = useTransform(relativePosition, [-2, -1, 0, 1, 2], [18, 12, 0, -12, -18]);
+  const arcScale = useTransform(relativePosition, [-2, -1, 0, 1, 2], [0.84, 0.94, 1, 0.94, 0.84]);
+  const arcOpacity = useTransform(relativePosition, [-2, -1, 0, 1, 2], [0.34, 0.66, 1, 0.66, 0.34]);
+  const arcDepth = useTransform(relativePosition, [-2, -1, 0, 1, 2], [0, 50, 100, 50, 0]);
+
+  return (
+    <motion.article
+      key={project.id}
+      style={{
+        width: `${cardWidth}px`,
+        flex: `0 0 ${cardWidth}px`,
+        y: reduceMotion ? 0 : arcY,
+        rotateY: reduceMotion ? 0 : arcRotate,
+        scale: reduceMotion ? 1 : arcScale,
+        opacity: arcOpacity,
+        zIndex: arcDepth,
+      }}
+      aria-roledescription="diapositive"
+      aria-label={`${index + 1} sur ${total} : ${project.title}`}
+      aria-hidden={index !== activeIndex}
+      inert={index !== activeIndex}
+      className={`project-showcase-row ${index % 2 === 1 ? 'is-reversed' : ''}${project.draft ? ' is-draft' : ''} accent-${project.accent}`}
+    >
+      <motion.div
+        className="project-showcase-copy"
+        style={{ opacity: copyOpacity }}
+      >
+        <p className="project-showcase-category">{project.category}</p>
+        <h3 className="project-showcase-title">{project.title}</h3>
+        {!project.draft && <p className="project-showcase-problem">
+          <span>Problématique.</span> {project.problem}
+        </p>}
+        <p className="project-showcase-desc">{project.description}</p>
+        {project.tech.length > 0 && <ul className="project-showcase-tech" aria-label="Technologies">
+          {project.tech.map((tech) => <li key={tech}>{tech}</li>)}
+        </ul>}
+        {!project.draft && <div className="project-showcase-actions">
+          <button
+            type="button"
+            onClick={() => onOpen(project)}
+            className="btn-apple-primary interactive"
+          >
+            Découvrir le projet <ChevronRight size={16} aria-hidden="true" />
+          </button>
+          <a
+            href={project.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-apple-secondary interactive"
+          >
+            GitHub <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </div>}
+      </motion.div>
+
+      <motion.div
+        className="project-showcase-visual"
+        style={reduceMotion ? undefined : { y: visualY, scale: visualScale }}
+      >
+        <motion.div
+          layoutId={`project-preview-${project.id}`}
+          transition={{ layout: { duration: 0.48, ease: [0.22, 1, 0.36, 1] } }}
+          className="project-showcase-visual-frame shared-project-preview"
+        >
+          <span className="project-preview-index" aria-hidden="true">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          <div className="project-preview-meta" aria-hidden="true">
+            <span className="project-preview-label">Aperçu</span>
+            <span className="project-preview-count">
+              {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+            </span>
+          </div>
+          <ProjectVisual type={project.previewType} />
+          <span className="project-preview-title" aria-hidden="true">{project.title}</span>
+        </motion.div>
+      </motion.div>
+    </motion.article>
+  );
+}
+
 export default function Projects() {
   const [activeModalProject, setActiveModalProject] = useState(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const activeSlideRef = useRef(0);
   const sectionRef = useRef(null);
   const carouselRef = useRef(null);
+  const [carouselWidth, setCarouselWidth] = useState(() => (
+    typeof window === 'undefined' ? 840 : Math.min((window.innerWidth - 44) * 0.84, 1000)
+  ));
+  useEffect(() => {
+    const element = carouselRef.current;
+    if (!element) return undefined;
+    const updateWidth = () => setCarouselWidth(element.clientWidth);
+    updateWidth();
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const { scrollYProgress: sectionProgress } = useScroll({ target: sectionRef, offset: ['start end', 'end start'] });
   const { scrollYProgress } = useScroll({ target: carouselRef, offset: ['start start', 'end end'] });
-  const trackX = useTransform(scrollYProgress, [0, 1], ['0%', `${-100 * (projects.length - 1) / projects.length}%`]);
-  const progressScale = useTransform(scrollYProgress, [0, 1], [1 / projects.length, 1]);
+  useMotionValueEvent(scrollYProgress, 'change', (progress) => {
+    const nextSlide = Math.round(progress * (featuredProjects.length - 1));
+    if (nextSlide === activeSlideRef.current) return;
+    activeSlideRef.current = nextSlide;
+    setActiveSlide(nextSlide);
+  });
+  const cardWidth = Math.min(carouselWidth * 0.84, 1000);
+  const cardGap = Math.max(14, Math.min(carouselWidth * 0.022, 28));
+  const trackX = useTransform(scrollYProgress, (progress) => {
+    const step = cardWidth + cardGap;
+    return (carouselWidth - cardWidth) / 2 - progress * (featuredProjects.length - 1) * step;
+  });
+  const progressScale = useTransform(scrollYProgress, [0, 1], [1 / featuredProjects.length, 1]);
   const headingOpacity = useTransform(sectionProgress, [0, 0.12, 0.24], [0, 1, 0]);
   const headingY = useTransform(sectionProgress, [0, 0.12, 0.24], [28, 0, -34]);
 
@@ -154,62 +268,32 @@ export default function Projects() {
           <SectionObject shape="prism" variant="dragon" />
         </motion.div>
 
-        <div ref={carouselRef} className="projects-carousel" style={{ height: `${projects.length * 100}vh` }} aria-roledescription="carousel" aria-label="Projets présentés">
+        <div ref={carouselRef} className="projects-carousel" style={{ height: `${featuredProjects.length * 100}vh` }} aria-roledescription="carousel" aria-label="Projets présentés">
           <div className="projects-carousel-sticky">
-            <motion.div className="projects-showcase projects-showcase-track" style={{ x: trackX, width: `${projects.length * 100}%` }}>
-              {projects.map((project, index) => (
-            <motion.article
-              key={project.id}
-              style={{ width: `${100 / projects.length}%`, flex: `0 0 ${100 / projects.length}%` }}
-              aria-roledescription="diapositive"
-              aria-label={`${index + 1} sur ${projects.length} : ${project.title}`}
-              className={`project-showcase-row ${index % 2 === 1 ? 'is-reversed' : ''}${project.draft ? ' is-draft' : ''} accent-${project.accent}`}
+            <motion.div
+              className="projects-showcase projects-showcase-track"
+              style={{ x: trackX, width: 'max-content', gap: `${cardGap}px` }}
             >
-              <div className="project-showcase-copy">
-                <p className="project-showcase-category">{project.category}</p>
-                <h3 className="project-showcase-title">{project.title}</h3>
-                {!project.draft && <p className="project-showcase-problem">
-                  <span>Problématique.</span> {project.problem}
-                </p>}
-                <p className="project-showcase-desc">{project.description}</p>
-                {project.tech.length > 0 && <ul className="project-showcase-tech" aria-label="Technologies">
-                  {project.tech.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>}
-                {!project.draft && <div className="project-showcase-actions">
-                  <button
-                    type="button"
-                    onClick={() => setActiveModalProject(project)}
-                    className="btn-apple-primary interactive"
-                  >
-                    Découvrir le projet <ChevronRight size={16} aria-hidden="true" />
-                  </button>
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-apple-secondary interactive"
-                  >
-                    GitHub <ArrowUpRight size={16} aria-hidden="true" />
-                  </a>
-                </div>}
-              </div>
-
-              <div className="project-showcase-visual">
-                <motion.div
-                  layoutId={`project-preview-${project.id}`}
-                  transition={{ layout: { duration: 0.48, ease: [0.22, 1, 0.36, 1] } }}
-                  className="project-showcase-visual-frame shared-project-preview"
-                >
-                  <ProjectVisual type={project.previewType} />
-                </motion.div>
-              </div>
-            </motion.article>
+              {featuredProjects.map((project, index) => (
+                <ProjectSlide
+                  key={project.id}
+                  project={project}
+                  index={index}
+                  total={featuredProjects.length}
+                  progress={scrollYProgress}
+                  activeIndex={activeSlide}
+                  cardWidth={cardWidth}
+                  onOpen={setActiveModalProject}
+                />
               ))}
             </motion.div>
             <div className="projects-carousel-controls">
-              <span className="projects-carousel-count">Scroll pour découvrir les projets</span>
+              <div className="projects-carousel-count" aria-live="polite" aria-atomic="true">
+                <strong>{String(activeSlide + 1).padStart(2, '0')}</strong>
+                <span aria-hidden="true"> / </span>
+                <span>{String(featuredProjects.length).padStart(2, '0')} projets</span>
+                <span className="projects-carousel-hint">Défiler pour parcourir</span>
+              </div>
               <div className="projects-carousel-progress" aria-hidden="true"><motion.span style={{ scaleX: progressScale }} /></div>
             </div>
           </div>
