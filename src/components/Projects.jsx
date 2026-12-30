@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { LayoutGroup, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { useRef, useState } from 'react';
+import { LayoutGroup, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowUpRight, ChevronRight, Code2 } from 'lucide-react';
 import ProjectDetailModal from './ProjectDetailModal';
 import { BlockchainPreview, SchoolManagementPreview, ITAssetPreview } from './ProjectPreviews';
@@ -106,41 +106,35 @@ function ProjectVisual({ type }) {
   return null;
 }
 
-function ProjectSlide({ project, index, total, progress, activeIndex, cardWidth, onOpen }) {
+function ProjectScaleCard({ project, index, total, onOpen }) {
+  const ref = useRef(null);
   const reduceMotion = useReducedMotion();
-  const relativePosition = useTransform(progress, (value) => index - value * (total - 1));
-  const copyOpacity = useTransform(relativePosition, [-2, -1.2, -0.72, 0, 0.72, 1.2, 2], [0, 0, 0.28, 1, 0.28, 0, 0]);
-  const visualY = useTransform(relativePosition, [-2, -1, 0, 1, 2], [14, 7, 0, -7, -14]);
-  const visualScale = useTransform(relativePosition, [-2, -1, 0, 1, 2], [1.025, 1.012, 1, 1.012, 1.025]);
-  const arcY = useTransform(relativePosition, [-2, -1, 0, 1, 2], [54, 18, 0, 18, 54]);
-  const arcRotate = useTransform(relativePosition, [-2, -1, 0, 1, 2], [18, 12, 0, -12, -18]);
-  const arcScale = useTransform(relativePosition, [-2, -1, 0, 1, 2], [0.84, 0.94, 1, 0.94, 0.84]);
-  const arcOpacity = useTransform(relativePosition, [-2, -1, 0, 1, 2], [0.34, 0.66, 1, 0.66, 0.34]);
-  const arcDepth = useTransform(relativePosition, [-2, -1, 0, 1, 2], [0, 50, 100, 50, 0]);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'end start'],
+  });
+  const scale = useTransform(
+    scrollYProgress,
+    [0, 0.22, 0.5, 0.78, 1],
+    reduceMotion ? [1, 1, 1, 1, 1] : [0.92, 0.985, 1.035, 0.985, 0.92],
+  );
 
   return (
     <motion.article
       key={project.id}
-      style={{
-        width: `${cardWidth}px`,
-        flex: `0 0 ${cardWidth}px`,
-        y: reduceMotion ? 0 : arcY,
-        rotateY: reduceMotion ? 0 : arcRotate,
-        scale: reduceMotion ? 1 : arcScale,
-        opacity: arcOpacity,
-        zIndex: arcDepth,
-      }}
-      aria-roledescription="diapositive"
-      aria-label={`${index + 1} sur ${total} : ${project.title}`}
-      aria-hidden={index !== activeIndex}
-      inert={index !== activeIndex}
+      ref={ref}
+      style={{ scale }}
+      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-80px' }}
+      transition={{ duration: reduceMotion ? 0.18 : 0.55, ease: [0.22, 1, 0.36, 1] }}
       className={`project-showcase-row ${index % 2 === 1 ? 'is-reversed' : ''}${project.draft ? ' is-draft' : ''} accent-${project.accent}`}
     >
-      <motion.div
-        className="project-showcase-copy"
-        style={{ opacity: copyOpacity }}
-      >
-        <p className="project-showcase-category">{project.category}</p>
+      <div className="project-showcase-copy">
+        <p className="project-showcase-category">
+          <span className="project-showcase-index-label">{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
+          <span aria-hidden="true">·</span> {project.category}
+        </p>
         <h3 className="project-showcase-title">{project.title}</h3>
         {!project.draft && <p className="project-showcase-problem">
           <span>Problématique.</span> {project.problem}
@@ -166,12 +160,9 @@ function ProjectSlide({ project, index, total, progress, activeIndex, cardWidth,
             GitHub <ArrowUpRight size={16} aria-hidden="true" />
           </a>
         </div>}
-      </motion.div>
+      </div>
 
-      <motion.div
-        className="project-showcase-visual"
-        style={reduceMotion ? undefined : { y: visualY, scale: visualScale }}
-      >
+      <div className="project-showcase-visual">
         <motion.div
           layoutId={`project-preview-${project.id}`}
           transition={{ layout: { duration: 0.48, ease: [0.22, 1, 0.36, 1] } }}
@@ -189,52 +180,19 @@ function ProjectSlide({ project, index, total, progress, activeIndex, cardWidth,
           <ProjectVisual type={project.previewType} />
           <span className="project-preview-title" aria-hidden="true">{project.title}</span>
         </motion.div>
-      </motion.div>
+      </div>
     </motion.article>
   );
 }
 
 export default function Projects() {
   const [activeModalProject, setActiveModalProject] = useState(null);
-  const [activeSlide, setActiveSlide] = useState(0);
-  const activeSlideRef = useRef(0);
-  const sectionRef = useRef(null);
-  const carouselRef = useRef(null);
-  const [carouselWidth, setCarouselWidth] = useState(() => (
-    typeof window === 'undefined' ? 840 : Math.min((window.innerWidth - 44) * 0.84, 1000)
-  ));
-  useEffect(() => {
-    const element = carouselRef.current;
-    if (!element) return undefined;
-    const updateWidth = () => setCarouselWidth(element.clientWidth);
-    updateWidth();
-    const observer = new ResizeObserver(updateWidth);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-  const { scrollYProgress: sectionProgress } = useScroll({ target: sectionRef, offset: ['start end', 'end start'] });
-  const { scrollYProgress } = useScroll({ target: carouselRef, offset: ['start start', 'end end'] });
-  useMotionValueEvent(scrollYProgress, 'change', (progress) => {
-    const nextSlide = Math.round(progress * (featuredProjects.length - 1));
-    if (nextSlide === activeSlideRef.current) return;
-    activeSlideRef.current = nextSlide;
-    setActiveSlide(nextSlide);
-  });
-  const cardWidth = Math.min(carouselWidth * 0.84, 1000);
-  const cardGap = Math.max(14, Math.min(carouselWidth * 0.022, 28));
-  const trackX = useTransform(scrollYProgress, (progress) => {
-    const step = cardWidth + cardGap;
-    return (carouselWidth - cardWidth) / 2 - progress * (featuredProjects.length - 1) * step;
-  });
-  const progressScale = useTransform(scrollYProgress, [0, 1], [1 / featuredProjects.length, 1]);
-  const headingOpacity = useTransform(sectionProgress, [0, 0.12, 0.24], [0, 1, 0]);
-  const headingY = useTransform(sectionProgress, [0, 0.12, 0.24], [28, 0, -34]);
 
   return (
-    <section ref={sectionRef} id="projects" className="projects-section apple-section">
+    <section id="projects" className="projects-section apple-section">
       <LayoutGroup id="portfolio-project-details">
       <div className="section-container">
-        <motion.div style={{ opacity: headingOpacity, y: headingY }} className="apple-section-head apple-section-head--center">
+        <div className="apple-section-head">
           <motion.p
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -266,37 +224,18 @@ export default function Projects() {
             l’expérience.
           </motion.p>
           <SectionObject shape="prism" variant="dragon" />
-        </motion.div>
+        </div>
 
-        <div ref={carouselRef} className="projects-carousel" style={{ height: `${featuredProjects.length * 100}vh` }} aria-roledescription="carousel" aria-label="Projets présentés">
-          <div className="projects-carousel-sticky">
-            <motion.div
-              className="projects-showcase projects-showcase-track"
-              style={{ x: trackX, width: 'max-content', gap: `${cardGap}px` }}
-            >
-              {featuredProjects.map((project, index) => (
-                <ProjectSlide
-                  key={project.id}
-                  project={project}
-                  index={index}
-                  total={featuredProjects.length}
-                  progress={scrollYProgress}
-                  activeIndex={activeSlide}
-                  cardWidth={cardWidth}
-                  onOpen={setActiveModalProject}
-                />
-              ))}
-            </motion.div>
-            <div className="projects-carousel-controls">
-              <div className="projects-carousel-count" aria-live="polite" aria-atomic="true">
-                <strong>{String(activeSlide + 1).padStart(2, '0')}</strong>
-                <span aria-hidden="true"> / </span>
-                <span>{String(featuredProjects.length).padStart(2, '0')} projets</span>
-                <span className="projects-carousel-hint">Défiler pour parcourir</span>
-              </div>
-              <div className="projects-carousel-progress" aria-hidden="true"><motion.span style={{ scaleX: progressScale }} /></div>
-            </div>
-          </div>
+        <div className="projects-scale-list">
+          {featuredProjects.map((project, index) => (
+            <ProjectScaleCard
+              key={project.id}
+              project={project}
+              index={index}
+              total={featuredProjects.length}
+              onOpen={setActiveModalProject}
+            />
+          ))}
         </div>
 
         <motion.div
