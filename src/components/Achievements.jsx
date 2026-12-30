@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import SectionObject from './SectionObject';
 
 const awardEase = [0.28, 0.11, 0.32, 1];
@@ -107,8 +108,68 @@ const achievementsList = [
   },
 ];
 
+function AchievementCard({ item, index, reduceMotion }) {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'end start'],
+  });
+  const zoom = useTransform(
+    scrollYProgress,
+    [0, 0.2, 0.5, 0.8, 1],
+    reduceMotion ? [1, 1, 1, 1, 1] : [0.92, 1, 1.045, 1, 0.92],
+  );
+
+  return (
+    <motion.div
+      ref={ref}
+      style={{ scale: zoom }}
+      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ margin: '-60px' }}
+      transition={{
+        duration: reduceMotion ? 0.18 : 0.42,
+        delay: reduceMotion ? 0 : Math.min(index * 0.035, 0.16),
+        ease: awardEase,
+      }}
+      className={`achievement-card glass-panel${item.recognition ? ' achievement-card--recognition' : ''}`}
+    >
+      {item.recognition && <p className="achievement-recognition">{item.recognition}</p>}
+      <h4 className="ach-title">{item.title}</h4>
+      <div className="ach-meta">
+        <span className="ach-org">{item.organization}</span>
+        {item.year && <>
+          <span className="ach-dot">•</span>
+          <span className="ach-year">{item.year}</span>
+        </>}
+      </div>
+      <p className="ach-desc">{item.description}</p>
+      {item.metrics.length > 0 && (
+        <div className="ach-metrics-list">
+          {item.metrics.map((metric) => (
+            <div key={metric} className="ach-metric-item">
+              <span className="ach-bullet" />
+              <span>{metric}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </motion.div>
+  );
+}
+
 export default function Achievements() {
   const reduceMotion = useReducedMotion();
+  const spotlightRef = useRef(null);
+  const { scrollYProgress: spotlightProgress } = useScroll({
+    target: spotlightRef,
+    offset: ['start end', 'end start'],
+  });
+  const spotlightZoom = useTransform(
+    spotlightProgress,
+    [0, 0.22, 0.5, 0.78, 1],
+    reduceMotion ? [1, 1, 1, 1, 1] : [0.94, 1, 1.035, 1, 0.94],
+  );
 
   return (
     <section id="achievements" className="achievements-section">
@@ -133,6 +194,8 @@ export default function Achievements() {
 
         {/* Academic Honor Spotlight Banner */}
         <motion.div
+          ref={spotlightRef}
+          style={{ scale: spotlightZoom }}
           initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ margin: "-60px" }}
@@ -159,45 +222,12 @@ export default function Achievements() {
         {/* Achievements Grid */}
         <div className="achievements-cards-grid">
           {achievementsList.map((item, index) => (
-            <motion.div
+            <AchievementCard
               key={item.title}
-              initial={reduceMotion
-                ? { opacity: 0 }
-                : item.recognition
-                  ? { opacity: 0, scale: 0.985, y: 8 }
-                  : { opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, scale: 1, y: 0 }}
-              viewport={{ margin: "-60px" }}
-              transition={{
-                duration: reduceMotion ? 0.18 : 0.42,
-                delay: reduceMotion ? 0 : Math.min(index * 0.035, 0.16),
-                ease: awardEase,
-              }}
-              className={`achievement-card glass-panel${item.recognition ? ' achievement-card--recognition' : ''}`}
-            >
-              {item.recognition && <p className="achievement-recognition">{item.recognition}</p>}
-              <h4 className="ach-title">{item.title}</h4>
-              <div className="ach-meta">
-                <span className="ach-org">{item.organization}</span>
-                {item.year && <>
-                  <span className="ach-dot">•</span>
-                  <span className="ach-year">{item.year}</span>
-                </>}
-              </div>
-
-              <p className="ach-desc">{item.description}</p>
-
-              {item.metrics.length > 0 && (
-                <div className="ach-metrics-list">
-                  {item.metrics.map((m) => (
-                    <div key={m} className="ach-metric-item">
-                      <span className="ach-bullet" />
-                      <span>{m}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </motion.div>
+              item={item}
+              index={index}
+              reduceMotion={reduceMotion}
+            />
           ))}
         </div>
 

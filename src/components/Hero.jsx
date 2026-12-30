@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, stagger, useReducedMotion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight, Check, Copy } from 'lucide-react';
 import HeroScene from './HeroScene';
 
@@ -9,8 +9,7 @@ const copySequence = {
   hidden: {},
   visible: {
     transition: {
-      delayChildren: 0.08,
-      staggerChildren: 0.075,
+      delayChildren: stagger(0.068, { startDelay: 0.08, ease }),
     },
   },
 };
@@ -21,6 +20,16 @@ const copyBeat = {
     opacity: 1,
     y: 0,
     transition: { duration: 0.52, ease },
+  },
+};
+
+const leadBeat = {
+  hidden: { opacity: 0, y: 22, filter: 'blur(7px)' },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: { duration: 0.68, ease },
   },
 };
 
@@ -62,7 +71,7 @@ export default function Hero() {
             Étudiant en génie logiciel · Fullstack & Data
           </motion.p>
 
-          <motion.h1 variants={copyBeat} className="hero-headline">
+          <motion.h1 variants={reduceMotion ? copyBeat : leadBeat} className="hero-headline">
             Fanamby<br />
             <span>Manjaka.</span>
           </motion.h1>
